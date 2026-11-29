@@ -44,15 +44,24 @@ def main():
         return ANSI.sub(b"", bytes(raw)).decode("utf-8", "replace")
 
     ok = True
+    # Where the output after the last input starts. A wait looks at everything printed since then, however much
+    # the spinner redrew in between (a fixed look-back window lost the text on a slow runner).
+    mark = 0
+
+    def seen(arg):
+        return arg in ANSI.sub(b"", bytes(raw[mark:])).decode("utf-8", "replace")
+
     try:
         pump(1)
         for step in steps:
             kind, _, arg = step.partition(":")
             if kind == "wait":
                 deadline = time.time() + 30
-                start = len(raw)
-                while arg not in ANSI.sub(b"", bytes(raw[start - 2000 if start > 2000 else 0:])).decode("utf-8", "replace"):
+                while not seen(arg):
+                    # The last chunk may arrive together with the end of the stream: check once more before giving up.
                     if time.time() > deadline or not pump(0.2):
+                        if seen(arg):
+                            break
                         print(f"TIMEOUT waiting for {arg!r}", file=sys.stderr)
                         print(text()[-3000:], file=sys.stderr)
                         ok = False
@@ -60,10 +69,12 @@ def main():
                 if not ok:
                     break
             elif kind == "type":
+                mark = len(raw)
                 for ch in arg:
                     os.write(fd, ch.encode())
                     pump(0.02)
             elif kind == "key":
+                mark = len(raw)
                 os.write(fd, KEYS[arg])
                 pump(0.3)
             elif kind == "sleep":
