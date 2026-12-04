@@ -83,14 +83,50 @@ type Decision = { action: string; resources: readonly unknown[]; agent?: unknown
  * - a shell command that writes a file through a redirect: an explicit shell auto-approval (e.g. "git log *") never
  *   covers that (K1).
  */
-function stillAsks(d: Decision): boolean {
+function stillAsks(d: Decision, rawCommand?: string): boolean {
   if (d.effect !== "allow") return false
-  return d.resources.some((r) => isProtected(d.action, String(r)) || (d.action === "shell" && writesFile(String(r))))
+  // The engine lists the commands inside `{ a; } > f` or `(a) > f` without the redirect: the raw command line of the
+  // tool call is checked as well (review 2026-12-05, C-5).
+  if (d.action === "shell" && rawCommand !== undefined && writesFile(rawCommand)) return true
+  return d.resources.some((r) => isProtected(d.action, String(r)) || (d.action === "shell" && (writesFile(String(r)) || isLauncherCommand(String(r)))))
+}
+
+/**
+ * Commands that run other programs or reach the network. "Always allow" on one of them saves a pattern such as
+ * `env *` or `find *` that then covers `env sh -c ...` or `find . -exec ...`; an explicit auto-approval can name them
+ * just as loosely. They always ask (review 2026-12-05, C-9).
+ */
+const LAUNCHERS = new Set(["env", "find", "xargs", "sh", "bash", "zsh", "dash", "ksh", "sudo", "doas", "su", "eval", "exec", "nohup", "nice", "time", "timeout", "watch", "command", "builtin", "stdbuf", "setsid", "curl", "wget", "ssh", "scp", "sftp", "nc", "ncat", "socat", "telnet"])
+
+export function isLauncherCommand(command: string): boolean {
+  const words = command.trim().split(/\s+/)
+  while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]!)) words.shift()
+  const first = path.basename(words[0] ?? "").toLowerCase()
+  if (LAUNCHERS.has(first)) return true
+  // git can be told to run a program with -c core.pager=..., --exec-path or --config-env.
+  return first === "git" && words.slice(1).some((w) => w === "-c" || w.startsWith("-c") || w.startsWith("--exec-path") || w.startsWith("--config-env") || w === "--upload-pack" || w.startsWith("--upload-pack="))
+}
+
+/** Remembers what a shell or MCP-style tool call was asked to do, by call id, for the permission hook (C-5, M-6). */
+export function rememberCall(event: { id: unknown; tool: string; input: unknown }, shellCommands: Map<string, string>, toolInputs: Map<string, unknown>): void {
+  const command = event.tool === "shell" ? (event.input as { command?: unknown } | undefined)?.command : undefined
+  if (typeof command === "string") shellCommands.set(String(event.id), command)
+  if (event.tool.includes("_")) toolInputs.set(String(event.id), event.input)
+}
+
+/**
+ * An MCP tool is asked as "<server>_<tool>: *": the card would not show what is about to be sent. Shows the arguments,
+ * masked and shortened (review 2026-12-05, M-6). `resources` is changed in place.
+ */
+export function showToolInput(resources: string[], input: unknown, mask: (text: string) => string): void {
+  if (input === undefined || resources.length !== 1 || resources[0] !== "*") return
+  const shown = mask(JSON.stringify(input) ?? "")
+  resources[0] = shown.length > 500 ? `${shown.slice(0, 500)}…` : shown
 }
 
 /** Bobi's last word on every permission decision of the engine. */
-export function enforcePolicy(d: Decision): void {
-  if (stillAsks(d)) d.effect = "ask"
+export function enforcePolicy(d: Decision, rawCommand?: string): void {
+  if (stillAsks(d, rawCommand)) d.effect = "ask"
   // Other agents may only read; an approval request would wait for a person who is not there.
   if (String(d.agent) === A2A_AGENT && (d.effect === "ask" || !A2A_TOOLS.has(d.action))) {
     d.effect = "deny"
@@ -314,6 +350,10 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
   const globalDir = options.globalDir ?? process.env.BOBI_HOME ?? path.join(os.homedir(), ".bobi")
   const audit = options.audit ?? defaultSink(options.config, options.env ?? process.env, globalDir)
   const started = new Map<string, number>()
+  // The raw command line of each running shell call, by tool call id (for the redirect check in enforcePolicy).
+  const shellCommands = new Map<string, string>()
+  // Inputs of MCP-style tool calls (`<server>_<tool>`), by tool call id, to show on the approval card (M-6).
+  const toolInputs = new Map<string, unknown>()
 
   return {
     id: PLUGIN_ID,
@@ -479,6 +519,7 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
       // 3. Before a tool runs: .bobiignore and the mode's edit restriction.
       await ctx.tool.hook("execute.before", (event) => {
         started.set(event.id, Date.now())
+        rememberCall(event, shellCommands, toolInputs)
         if (String(event.agent) === A2A_AGENT && !A2A_TOOLS.has(event.tool)) throw new Error(`${event.tool} is not available to requests from other agents (read-only).`)
         if (event.tool === A2A_TOOL) {
           const mode = modeOf(String(event.agent))
@@ -517,6 +558,8 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
       await ctx.tool.hook("execute.after", (event) => {
         const start = started.get(event.id) ?? Date.now()
         started.delete(event.id)
+        shellCommands.delete(String(event.id))
+        toolInputs.delete(String(event.id))
         const detail = toolDetail(event.tool, event.input)
         const base = {
           ...who,
@@ -557,7 +600,9 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
       await ctx.permission.hook("evaluate", (event) => {
         const now = Date.now()
         if (event.agent) sessionMode.set(String(event.sessionID), String(event.agent))
-        enforcePolicy(event)
+        const callId = event.source?.type === "tool" ? String(event.source.id) : undefined
+        enforcePolicy(event, callId ? shellCommands.get(callId) : undefined)
+        showToolInput(event.resources as string[], callId ? toolInputs.get(callId) : undefined, mask)
         audit.record({
           name: "bobi.permission",
           start: now,

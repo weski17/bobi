@@ -241,3 +241,46 @@ describe("proxy resolution and idle tunnels (review 2026-11-19, M6)", () => {
     }
   })
 })
+
+describe("large transfers (review 2026-12-05, H-6)", () => {
+  const big = "z".repeat(48_000_000)
+  test("an upstream response of many MB arrives complete, through the proxy", async () => {
+    const origin = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response(big) })
+    const proxy = startProxy({ rules: parseAllowlist(`127.0.0.1:${origin.port}`), log: () => {} })
+    try {
+      const plain = await fetch(`http://127.0.0.1:${origin.port}/`, { proxy: proxy.url })
+      expect((await plain.text()).length).toBe(big.length)
+    } finally {
+      proxy.stop()
+      origin.stop(true)
+    }
+  }, 60_000)
+
+  test("a request body of many MB reaches the upstream complete", async () => {
+    let received = 0
+    const origin = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: async (r) => (received = (await r.text()).length, new Response("ok")) })
+    const proxy = startProxy({ rules: parseAllowlist(`127.0.0.1:${origin.port}`), log: () => {} })
+    try {
+      const res = await fetch(`http://127.0.0.1:${origin.port}/`, { method: "POST", body: big, proxy: proxy.url })
+      expect(await res.text()).toBe("ok")
+      expect(received).toBe(big.length)
+    } finally {
+      proxy.stop()
+      origin.stop(true)
+    }
+  }, 60_000)
+})
+
+test("the proxy's and the browser's address tables are the same code", async () => {
+  const a = await Bun.file(new URL("../src/address.ts", import.meta.url)).text()
+  const b = await Bun.file(new URL("../../browser/src/address.ts", import.meta.url)).text()
+  const body = (t: string) => t.slice(t.indexOf("const V4_PRIVATE"), t.indexOf("/** True when a host name") === -1 ? undefined : t.indexOf("/** True when a host name"))
+  expect(body(b).trim()).toBe(body(a).trim())
+})
+
+test("the proxy's own copy of the address table covers every notation", async () => {
+  const { isPrivateAddress } = await import("../src/address.ts")
+  for (const ip of ["127.0.0.1", "10.1.2.3", "224.0.0.1", "255.255.255.255", "::1", "::", "::ffff:7f00:1", "[::ffff:a9fe:a9fe]", "::ffff:10.0.0.1", "::127.0.0.1", "64:ff9b::7f00:1", "2002:7f00:1::1", "fd00::1", "fe80::1%eth0", "fec0::1", "ff02::1", "2001:db8::1"])
+    expect(isPrivateAddress(ip)).toBe(true)
+  for (const ip of ["8.8.8.8", "1.1.1.1", "::ffff:808:808", "64:ff9b::808:808", "2002:808:808::1", "2606:4700::1111", "example.com", "not an ip"]) expect(isPrivateAddress(ip)).toBe(false)
+})

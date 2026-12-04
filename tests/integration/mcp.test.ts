@@ -114,3 +114,16 @@ test("a server with a missing environment variable is disabled, not started with
   const list = await h.opencode.mcp.list({ location: { directory: h.dir } })
   expect((list.data as { name: string; status: { status: string } }[]).find((s) => s.name === "tickets")?.status.status).toBe("disabled")
 }, 30_000)
+
+test("the approval for an MCP tool shows its arguments, with secrets masked (review 2026-12-05, M-6)", async () => {
+  const h = await withProject({})
+  await connected(h, "code-graph")
+  const token = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
+  const sessionID = await h.promptIn("advanced", "who calls add?", { toolCalls: [{ name: "code-graph_callers", arguments: { symbol: `add ${token}` } }] }, done)
+  const request = await pendingPermission(h, sessionID)
+  const shown = request.resources.join(" ")
+  expect(shown).toContain("symbol")
+  expect(shown).toContain("add")
+  expect(shown).not.toContain(token)
+  await h.opencode.permission.reply({ sessionID, requestID: request.id, decision: "reject" })
+}, 60_000)

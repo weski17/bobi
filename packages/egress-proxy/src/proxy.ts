@@ -4,6 +4,7 @@ import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import type { Socket, TCPSocketListener } from "bun"
 import { isPrivateAddress } from "./address.ts"
+import { Pipe } from "./pipe.ts"
 import { matchRule, parseTarget, type Rule, type Target } from "./allowlist.ts"
 
 export type Decision = { time: string; method: string; target: string; allowed: boolean }
@@ -40,7 +41,8 @@ async function resolveTarget(target: Target, rule: Rule, resolve: (host: string)
   return addresses
 }
 
-type State = { buffer: Buffer; upstream?: Socket<undefined>; pending: Buffer[]; done: boolean }
+type Link = { toClient: Pipe; toUpstream?: Pipe }
+type State = { buffer: Buffer; upstream?: Socket<Link>; pending: Buffer[]; done: boolean; toClient?: Pipe; toUpstream?: Pipe }
 
 const MAX_HEADER = 64 * 1024
 
@@ -69,13 +71,14 @@ export function startProxy(options: ProxyOptions): RunningProxy {
   }
 
   const openUpstream = (address: string, port: number, client: Socket<State>) =>
-    Bun.connect({
+    Bun.connect<undefined>({
       hostname: address,
       port,
       socket: {
-        data: (_s, data) => void client.write(data),
-        close: () => void client.end(),
-        error: () => void client.end(),
+        data: (_s, data) => client.data.toClient?.send(new Uint8Array(data)),
+        drain: () => client.data.toUpstream?.drain(),
+        close: () => client.data.toClient?.end(),
+        error: () => client.data.toClient?.end(),
         timeout: (s) => void s.end(),
       },
     })
@@ -85,9 +88,10 @@ export function startProxy(options: ProxyOptions): RunningProxy {
       const upstream = await connect(addresses, port, client)
       upstream.timeout(idle)
       client.timeout(idle)
-      client.data.upstream = upstream
-      if (first?.length) upstream.write(first)
-      for (const chunk of client.data.pending.splice(0)) upstream.write(chunk)
+      client.data.upstream = upstream as unknown as Socket<Link>
+      client.data.toUpstream = new Pipe(upstream)
+      if (first?.length) client.data.toUpstream.send(new Uint8Array(first))
+      for (const chunk of client.data.pending.splice(0)) client.data.toUpstream.send(new Uint8Array(chunk))
       return upstream
     } catch {
       reply(client, "502 Bad Gateway")
@@ -124,7 +128,7 @@ export function startProxy(options: ProxyOptions): RunningProxy {
     if (!ok) return reply(client, "403 Forbidden")
     if (method === "CONNECT") {
       const upstream = await tunnel(client, addresses, target.port, rest)
-      if (upstream) client.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+      if (upstream) client.data.toClient?.send(Buffer.from("HTTP/1.1 200 Connection Established\r\n\r\n"))
     } else {
       await tunnel(client, addresses, target.port, forward)
     }
@@ -135,7 +139,7 @@ export function startProxy(options: ProxyOptions): RunningProxy {
     port: options.port ?? 0,
     socket: {
       open: (socket) => {
-        socket.data = { buffer: Buffer.alloc(0), pending: [], done: false }
+        socket.data = { buffer: Buffer.alloc(0), pending: [], done: false, toClient: new Pipe(socket) }
         open++
         if (open > (options.maxConnections ?? 256)) return reply(socket, "503 Service Unavailable")
         socket.timeout(options.headerTimeoutSeconds ?? 10)
@@ -143,7 +147,7 @@ export function startProxy(options: ProxyOptions): RunningProxy {
       timeout: (socket) => void socket.end(),
       data: (socket, chunk) => {
         const state = socket.data
-        if (state.upstream) return void state.upstream.write(chunk)
+        if (state.toUpstream) return state.toUpstream.send(new Uint8Array(chunk))
         if (state.done) return void state.pending.push(Buffer.from(chunk))
         state.buffer = Buffer.concat([state.buffer, chunk])
         const end = state.buffer.indexOf("\r\n\r\n")
@@ -154,11 +158,12 @@ export function startProxy(options: ProxyOptions): RunningProxy {
         state.done = true
         void handleHead(socket, state.buffer.subarray(0, end + 4).toString("latin1"), state.buffer.subarray(end + 4))
       },
+      drain: (socket) => socket.data?.toClient?.drain(),
       close: (socket) => {
         open--
-        socket.data?.upstream?.end()
+        socket.data?.toUpstream ? socket.data.toUpstream.end() : socket.data?.upstream?.end()
       },
-      error: (socket) => void socket.data?.upstream?.end(),
+      error: (socket) => (socket.data?.toUpstream ? socket.data.toUpstream.end() : void socket.data?.upstream?.end()),
     },
   })
   return { port: server.port, url: `http://${server.hostname}:${server.port}`, stop: () => server.stop(true) }

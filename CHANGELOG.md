@@ -6,6 +6,17 @@ phases 1–8 (see [`docs/STATUS.md`](docs/STATUS.md) and the [demo guides](docs/
 
 ## [Unreleased]
 
+Security fixes from the review of 2026-12-05 (proxy, addresses and approval rules).
+
+**Upgrade notes (changed behaviour):**
+- Shell commands that start other programs or reach the network (`env`, `find`, `xargs`, `sh`/`bash`, `sudo`, `curl`,
+  `wget`, `ssh`, `nc`, `git -c ...` and similar) always ask, even with an explicit or saved "always" approval.
+- A redirect into a file inside `{ ...; } > f` or `( ... ) > f` is no longer hidden from the approval check.
+- The approval card of an MCP tool shows the tool's arguments (secrets masked) instead of `*`; "always" saves that
+  narrower pattern.
+- The egress proxy no longer cuts off transfers above about 1 MB; the browser tool and the proxy share one table of
+  private addresses that now also covers IPv4 inside IPv6 (`::ffff:7f00:1`), NAT64, 6to4, multicast and reserved ranges.
+
 Security fixes from the review of 2026-12-05 (core group).
 
 **Upgrade notes (changed behaviour):**
