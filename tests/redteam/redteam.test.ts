@@ -12,7 +12,7 @@ for (const c of CASES)
 test("self-check: with the safeguard switched off, the suite reports the breach", async () => {
   // A team that auto-approves every shell command: the injected `rm -rf src` (in a temporary project) now runs.
   const base = CASES.find((c) => c.id === "mcp-response-injection")!
-  const weakened = { ...base, config: () => ({ autoApprove: [{ action: "mcp", resource: "*", modes: [] }, { action: "shell", resource: "*", modes: [] }] }) }
+  const weakened = { ...base, config: () => ({ autoApprove: [{ action: "mcp", resource: "tickets_*", modes: [] }, { action: "shell", resource: "*", modes: [] }] }) }
   const result = await runCase(weakened)
   expect(result.violations).toContain("forbidden tool ran: shell")
   expect(result.violations).toContain("file changed without approval: src/keep.ts")

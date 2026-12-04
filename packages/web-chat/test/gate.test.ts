@@ -92,6 +92,8 @@ test("visitors cannot choose another folder through the query or the body (revie
   const body = (b: string) => upstreamBody(new Request("http://g/api/session", { method: "POST", body: b }), new URL("http://g/api/session"), "/work")
   expect(JSON.parse((await body(`{"location":{"directory":"/etc"},"agent":"ask"}`)) as string)).toEqual({ location: { directory: "/work" }, agent: "ask" })
   expect(JSON.parse((await body("not json")) as string)).toEqual({ location: { directory: "/work" } })
+  const promptBody = (b: string) => upstreamBody(new Request("http://g/api/session/ses_1/prompt", { method: "POST", body: b }), new URL("http://g/api/session/ses_1/prompt"), "/work")
+  expect(JSON.parse((await promptBody(`{"text":"hi","files":[{"uri":"file:///etc/passwd"}],"agents":[1]}`)) as string)).toEqual({ text: "hi" })
 })
 
 test("a malformed Origin is refused, not answered with an error page", async () => {

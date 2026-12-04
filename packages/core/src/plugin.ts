@@ -1,5 +1,6 @@
 // @bobi/core: turns the OpenCode engine into Bobi (ADR-0002, ADR-0013). Registered as a host plugin by @bobi/server.
-import { existsSync, readFileSync, watch, type FSWatcher } from "node:fs"
+import { existsSync, readFileSync, realpathSync, statSync, watch, type FSWatcher } from "node:fs"
+import { fileURLToPath } from "node:url"
 import os from "node:os"
 import path from "node:path"
 import type { Plugin } from "@opencode/plugin"
@@ -32,12 +33,24 @@ export const PROTECTED_RULES: Rule[] = [
   { action: "edit", resource: ".bobi/*", effect: "ask" },
   { action: "edit", resource: `*/${IGNORE_FILE}`, effect: "ask" },
   { action: "edit", resource: IGNORE_FILE, effect: "ask" },
+  // Git's own directory: a changed config or hook runs code with the next `git status` (core.fsmonitor, hooks)
+  // (security review 2026-12-05, C-4).
+  { action: "edit", resource: "*/.git/*", effect: "ask" },
+  { action: "edit", resource: ".git/*", effect: "ask" },
   // Changes on the mainframe (built-in zowe MCP server) always ask, even when zowe_* is auto-approved.
   { action: "zowe_write_dataset", resource: "*", effect: "ask" },
   { action: "zowe_submit_job", resource: "*", effect: "ask" },
   // Asking another agent sends project information out (A2A); always confirmed.
   { action: "a2a", resource: "*", effect: "ask" },
 ]
+
+/**
+ * Tools Bobi never allows, in any mode and whatever the user approves. The engine's Code Mode tool `execute` runs
+ * model-written code with an unrestricted `fetch`: it would bypass the network approval, the untrusted-data marking
+ * and the allowlist thinking behind every other tool (security review 2026-12-05, K-1). The same code can call the
+ * file tools without Bobi's per-call checks, so it is not offered at all.
+ */
+export const DENIED_RULES: Rule[] = [{ action: "execute", resource: "*", effect: "deny" }]
 
 /**
  * True when a resource falls under a protected rule. Paths are compared without case: on the default macOS and Windows
@@ -215,6 +228,115 @@ export function promptText(event: unknown): string | undefined {
 /** The fields of an engine event the audit trail reads. */
 type EngineEvent = { type: string; location?: { directory?: unknown }; data?: Record<string, unknown> }
 
+/**
+ * The real path of `p`: symbolic links resolved. For a path that does not exist yet, the nearest existing parent is
+ * resolved and the rest appended, so a new file behind a link is judged by where it would really be created.
+ */
+export function realPathOf(p: string): string {
+  try {
+    return realpathSync(p)
+  } catch {
+    const parent = path.dirname(p)
+    return parent === p ? p : path.join(realPathOf(parent), path.basename(p))
+  }
+}
+
+const within = (base: string, p: string) => p === base || p.startsWith(base.endsWith(path.sep) ? base : base + path.sep)
+
+/**
+ * A file tool addresses a path inside the project that really lives elsewhere (a symbolic link, or a folder behind
+ * one). The engine judges "inside the project" by the text of the path, so `docs/credentials` with `docs -> ~/.aws`
+ * is read without the external-directory question; and a write through a link can land on a protected file
+ * (security review 2026-12-05, H-2 and C-4). Returns the reason to refuse, or undefined.
+ */
+export function symlinkProblem(tool: string, requested: string, project: string, location: string): string | undefined {
+  const lexical = path.resolve(location, requested)
+  const real = realPathOf(lexical)
+  if (real === lexical) return undefined
+  const realProject = realPathOf(project)
+  if (within(project, lexical) || within(realProject, lexical)) {
+    if (!within(realProject, real))
+      return `${requested} leads through a symbolic link to ${real}, outside the project. Use that real path instead: Bobi asks before anything outside the project is touched.`
+  }
+  if (EDIT_TOOLS.has(tool) && isProtected("edit", real))
+    return `${requested} leads through a symbolic link to ${real}, a path that Bobi's own rules protect. Use the real path: it asks for your approval.`
+  return undefined
+}
+
+const ATTACHMENT_TEXT_MAX = 2 * 1024 * 1024
+
+/**
+ * A file attached to a prompt is read by the engine on the server, where no Bobi hook sees it: the project limit,
+ * `.bobiignore` and secret masking would not apply (security review 2026-12-05, H-3). Returns the attachment to
+ * use (text files inline and masked, so the model gets what a `read` would give it), or the reason to refuse.
+ */
+export function screenAttachment(
+  file: { uri: string; name?: string },
+  project: string,
+  ignored: { ignores(p: string): boolean; message(p: string): string },
+  mask: (text: string) => string,
+): { file: { uri: string; name?: string } } | { refused: string } {
+  if (file.uri.startsWith("data:")) return { file }
+  let url: URL
+  let target: string
+  try {
+    url = new URL(file.uri)
+    if (url.protocol !== "file:") return { refused: `${file.name ?? file.uri}: only files of the project can be attached` }
+    const start = Number(url.searchParams.get("start")) || undefined
+    const end = Number(url.searchParams.get("end")) || undefined
+    url.search = ""
+    url.hash = ""
+    target = fileURLToPath(url)
+    return screenFile(file, target, project, ignored, mask, start, end)
+  } catch {
+    return { refused: `${file.name ?? file.uri}: not a readable file address` }
+  }
+}
+
+function screenFile(
+  file: { uri: string; name?: string },
+  target: string,
+  project: string,
+  ignored: { ignores(p: string): boolean; message(p: string): string },
+  mask: (text: string) => string,
+  start: number | undefined,
+  end: number | undefined,
+): { file: { uri: string; name?: string } } | { refused: string } {
+  const label = file.name ?? path.basename(target)
+  const real = realPathOf(target)
+  if (!within(realPathOf(project), real)) return { refused: `${label}: lies outside the project (${real}); attach only files of the project` }
+  if (ignored.ignores(target) || ignored.ignores(real)) return { refused: `${label}: ${ignored.message(real)}` }
+  let info
+  try {
+    info = statSync(real)
+  } catch {
+    return { refused: `${label}: not readable` }
+  }
+  if (!info.isFile() || info.size > ATTACHMENT_TEXT_MAX) return { file }
+  const bytes = readFileSync(real)
+  if (bytes.includes(0)) return { file }
+  let text = bytes.toString("utf8")
+  if (start !== undefined) text = text.split("\n").slice(start - 1, end).join("\n")
+  return { file: { ...file, uri: `data:text/plain;base64,${Buffer.from(mask(text)).toString("base64")}`, name: label } }
+}
+
+/**
+ * The engine's read tool injects every AGENTS.md next to a file it reads as a synthetic message ("Instructions from:
+ * <path>"). In a project that is not trusted these files are untrusted input like the root AGENTS.md, so the messages
+ * are removed from the model's context (security review 2026-12-05, H-1).
+ */
+export function dropProjectInstructions(messages: { role?: unknown; content?: unknown }[], project: string): void {
+  const realProject = realPathOf(project)
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!
+    const text = typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.map((c) => (c && typeof c === "object" && "text" in c ? String((c as { text: unknown }).text) : "")).join("\n") : ""
+    const match = /^Instructions from: (.+)$/m.exec(text)
+    if (!match || m.role !== "user") continue
+    const file = match[1]!.trim()
+    if (within(project, file) || within(realProject, file) || within(realProject, realPathOf(file))) messages.splice(i, 1)
+  }
+}
+
 const inputPath = (input: unknown): string | undefined =>
   input && typeof input === "object" && typeof (input as { path?: unknown }).path === "string" ? (input as { path: string }).path : undefined
 
@@ -289,7 +411,7 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
           const mode = modeOf(id)
           // No auto-approvals for other agents.
           const approvals = id === A2A_AGENT ? [] : config.autoApprove
-          agent.permissions.push(...rulesForAgent(id, policy, approvals), ...PROTECTED_RULES, ...(mode ? modeDenyRules(mode, mcpNames) : []))
+          agent.permissions.push(...rulesForAgent(id, policy, approvals), ...PROTECTED_RULES, ...(mode ? modeDenyRules(mode, mcpNames) : []), ...DENIED_RULES)
         }
         if (modeOf(DEFAULT_MODE)) editor.default(DEFAULT_MODE)
       })
@@ -330,6 +452,22 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
         if (session.model?.id) sessionModel.set(sessionID, String(session.model.id))
         const now = Date.now()
         const prompt = promptText(event)
+        const attached = event.prompt.files
+        if (attached?.length) {
+          const refused: string[] = []
+          event.prompt.files = attached.flatMap((f) => {
+            const r = screenAttachment(f, project, ignored, mask)
+            if ("refused" in r) {
+              refused.push(r.refused)
+              return []
+            }
+            return [r.file as typeof f]
+          })
+          if (refused.length) {
+            event.prompt.text += `\n\n[Bobi did not attach: ${refused.join("; ")}]`
+            audit.record({ name: "bobi.task", start: now, end: now, attributes: { ...who, "bobi.mode": agent, "bobi.session": sessionID, "bobi.result": "deny", "bobi.detail": mask(`attachment refused: ${refused.join("; ")}`) } })
+          }
+        }
         audit.record({
           name: "bobi.task",
           start: now,
@@ -373,6 +511,7 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
           event.system.push({ type: "text", text: A2A_PROMPT })
           for (const name of Object.keys(event.tools)) if (!A2A_TOOLS.has(name)) delete event.tools[name]
         }
+        if (!trustedNow()) dropProjectInstructions(event.messages, project)
         const rules = rulesPrompt(collectRules(mode?.slug ?? String(event.agent), { globalDir, project, location, includeProject: trustedNow() }), project)
         if (rules) event.system.push({ type: "text", text: rules })
       })
@@ -392,6 +531,12 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
         if (["read", "write", "edit", "patch", "grep", "glob"].includes(event.tool)) {
           const blocked = paths.find((p) => ignored.ignores(path.resolve(location, p)))
           if (blocked) throw new Error(ignored.message(path.resolve(location, blocked)))
+        }
+        if (["read", "write", "edit", "patch", "grep", "glob"].includes(event.tool)) {
+          for (const p of paths) {
+            const problem = symlinkProblem(event.tool, p, project, location)
+            if (problem) throw new Error(problem)
+          }
         }
         if (event.tool === "shell") {
           const input = event.input as { command?: unknown; workdir?: unknown }

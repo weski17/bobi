@@ -703,6 +703,11 @@ Datei nie an. Ohne diese Einstellungen tut der Workflow nichts (und sagt es). Ma
 Reihenfolge (später gewinnt): eingebaute Standards → `~/.bobi/config.jsonc` → `<projekt>/.bobi/config.jsonc` (nur
 bei Vertrauen) → `BOBI_CONFIG` → Umgebungsvariablen. Geheimnisse sind in Dateien verboten; Bobi meldet sie als Fehler.
 
+Diese Schlüssel gelten nur in `~/.bobi/config.jsonc`, `BOBI_CONFIG` oder der Umgebung, **nicht** in der Projektdatei
+(Fehlermeldung beim Start): `model.baseURL`, `model.protocol`, `model.apiKeyEnv`, `telemetry.otlpEndpoint`,
+`telemetry.auditLog`, `telemetry.user`, `telemetry.team`, `a2a.enabled`. Sie bestimmen, wohin Prompts und Zugangsdaten
+gehen und ob es ein Audit gibt; ein Repository darf das nicht umbiegen.
+
 | Schlüssel | Bedeutung | Standard |
 |---|---|---|
 | `model.baseURL` | OpenAI-/Anthropic-kompatibler Endpunkt | `http://localhost:4000/v1` |

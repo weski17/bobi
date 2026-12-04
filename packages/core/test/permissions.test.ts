@@ -142,3 +142,12 @@ describe("isProtected", () => {
     expect(isProtected("read", "/p/.bobi/config.jsonc")).toBe(false)
   })
 })
+
+test("C-8: rulesForAgent does not turn an unsafe mcp approval into allow-everything", () => {
+  const rules = rulesForAgent("code", [], [
+    { action: "mcp", resource: "*", modes: [] },
+    { action: "mcp", resource: "*_*", modes: [] },
+    { action: "mcp", resource: "docs_*", modes: [] },
+  ])
+  expect(rules).toEqual([{ action: "docs_*", resource: "*", effect: "allow" }])
+})

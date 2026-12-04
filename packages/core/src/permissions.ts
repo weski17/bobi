@@ -1,7 +1,7 @@
 // Secure-by-default permission rules (ADR-0005).
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import type { AutoApproveRule } from "@bobi/config"
+import { mcpApprovalProblem, type AutoApproveRule } from "@bobi/config"
 
 export type Effect = "allow" | "ask" | "deny"
 export type Rule = { action: string; resource: string; effect: Effect }
@@ -32,6 +32,8 @@ const ACTION: Record<AutoApproveRule["action"], string> = {
 export function rulesForAgent(agentId: string, policy: readonly Rule[], autoApprove: readonly AutoApproveRule[]): Rule[] {
   const approvals = autoApprove
     .filter((rule) => rule.modes.length === 0 || rule.modes.includes(agentId))
+    // Defence in depth: validation rejects these already; a rule that slipped in some other way is not applied.
+    .filter((rule) => rule.action !== "mcp" || !mcpApprovalProblem(rule.resource))
     .map((rule): Rule => ({ action: rule.action === "mcp" ? rule.resource : ACTION[rule.action], resource: rule.action === "mcp" ? "*" : rule.resource, effect: "allow" }))
   return [...policy, ...approvals]
 }

@@ -1,4 +1,4 @@
-export { ConfigError, DEFAULTS, APPROVAL_ACTIONS, expandEnv, validatePartial } from "./schema.ts"
+export { ConfigError, DEFAULTS, APPROVAL_ACTIONS, expandEnv, mcpApprovalProblem, validatePartial } from "./schema.ts"
 export type { A2aAgent, ApprovalAction, AutoApproveRule, BobiConfig, McpConfig, McpLocalServer, McpRemoteServer, McpServer, ModelEndpoint, Protocol } from "./schema.ts"
 export { findProjectRoot, loadConfig } from "./load.ts"
 export type { LoadedConfig, LoadOptions } from "./load.ts"
