@@ -4,6 +4,23 @@
 export type Protocol = "openai" | "anthropic"
 export type ApprovalAction = "edit" | "shell" | "webfetch" | "browser" | "mcp" | "external_directory"
 
+/** First parts of tool names that belong to the engine's own tools; an MCP approval must not use them. */
+const RESERVED_TOOL_PREFIXES = ["edit", "write", "patch", "read", "shell", "bash", "webfetch", "browser", "external", "grep", "glob", "execute", "task", "skill", "question", "todowrite", "a2a"]
+
+/**
+ * An `mcp` auto-approval names MCP tools as `<server>_<tool>` (wildcards allowed in the tool part only). A pattern like
+ * `*` or `*_*` would approve every engine tool as well: shell, writes, network (security review 2026-12-05, C-8).
+ * Returns the problem, or undefined when the pattern is acceptable.
+ */
+export function mcpApprovalProblem(resource: string): string | undefined {
+  const at = resource.indexOf("_")
+  if (at <= 0 || at === resource.length - 1) return "an mcp approval must look like <server>_<tool>, for example docs_search or docs_*"
+  const server = resource.slice(0, at)
+  if (/[*?\s]/.test(server)) return "the server part of an mcp approval must be a name, without wildcards"
+  if (RESERVED_TOOL_PREFIXES.includes(server.toLowerCase())) return `"${server}" is the name of a built-in tool, not an MCP server`
+  return undefined
+}
+
 export const APPROVAL_ACTIONS: readonly ApprovalAction[] = ["edit", "shell", "webfetch", "browser", "mcp", "external_directory"]
 
 export type ModelEndpoint = {
@@ -152,6 +169,10 @@ export function validatePartial(input: unknown, source: string): DeepPartial<Bob
         if (!APPROVAL_ACTIONS.includes(rule.action as ApprovalAction))
           issues.push(`autoApprove[${i}].action: must be one of ${APPROVAL_ACTIONS.join(", ")}`)
         if (typeof rule.resource !== "string" || rule.resource === "") issues.push(`autoApprove[${i}].resource: must be a non-empty glob`)
+        else if (rule.action === "mcp") {
+          const problem = mcpApprovalProblem(rule.resource)
+          if (problem) issues.push(`autoApprove[${i}].resource: ${problem}`)
+        }
         if (rule.modes !== undefined && (!Array.isArray(rule.modes) || rule.modes.some((m) => typeof m !== "string")))
           issues.push(`autoApprove[${i}].modes: must be an array of mode slugs`)
       })

@@ -58,6 +58,29 @@ function merge(base: BobiConfig, patch: DeepPartial<BobiConfig>): BobiConfig {
   }
 }
 
+/**
+ * Keys a project file may not set (security review 2026-12-05, H-5): they decide where prompts and credentials go
+ * and whether the audit trail exists. One click on "trust" must not be enough to redirect them. Global config,
+ * BOBI_CONFIG and the environment may set them.
+ */
+export const GLOBAL_ONLY_KEYS = [
+  "model.baseURL",
+  "model.protocol",
+  "model.apiKeyEnv",
+  "telemetry.otlpEndpoint",
+  "telemetry.auditLog",
+  "telemetry.user",
+  "telemetry.team",
+] as const
+
+function globalOnlyKeysIn(patch: unknown): string[] {
+  const get = (obj: unknown, key: string) => (obj && typeof obj === "object" ? (obj as Record<string, unknown>)[key] : undefined)
+  return GLOBAL_ONLY_KEYS.filter((k) => {
+    const [a, b] = k.split(".") as [string, string]
+    return get(get(patch, a), b) !== undefined
+  })
+}
+
 /** Finds the nearest directory containing `.bobi/` or `.git`, walking up from cwd. */
 export function findProjectRoot(cwd: string): string {
   let dir = path.resolve(cwd)
@@ -91,6 +114,10 @@ export function loadConfig(options: LoadOptions): LoadedConfig {
     // A repository must not open the server to other agents.
     if (file === path.join(project, ".bobi", "config.jsonc") && patch.a2a?.enabled !== undefined && file !== path.join(globalDir, "config.jsonc"))
       throw new ConfigError(file, ["a2a.enabled: can only be set in the global config or with BOBI_A2A=1, not in a project"])
+    if (file === path.join(project, ".bobi", "config.jsonc") && file !== path.join(globalDir, "config.jsonc")) {
+      const keys = globalOnlyKeysIn(patch)
+      if (keys.length) throw new ConfigError(file, keys.map((k) => `${k}: can only be set in the global config (~/.bobi/config.jsonc), BOBI_CONFIG or the environment, not in a project`))
+    }
     config = merge(config, patch)
     sources.push(file)
   }

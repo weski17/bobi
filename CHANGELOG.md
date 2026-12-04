@@ -6,6 +6,18 @@ phases 1–8 (see [`docs/STATUS.md`](docs/STATUS.md) and the [demo guides](docs/
 
 ## [Unreleased]
 
+Security fixes from the review of 2026-12-05 (core group).
+
+**Upgrade notes (changed behaviour):**
+- The engine's Code Mode tool `execute` is denied in every mode (unrestricted network access, bypasses Bobi's checks).
+- `model.baseURL`, `model.protocol`, `model.apiKeyEnv` and the `telemetry` keys (`otlpEndpoint`, `auditLog`, `user`,
+  `team`) are refused in a project's `.bobi/config.jsonc`; set them in `~/.bobi/config.jsonc`, `BOBI_CONFIG` or the
+  environment.
+- An `mcp` auto-approval must look like `<server>_<tool>`; `*`, `*_*` and built-in tool names are refused.
+- File tools refuse a path that reaches outside the project (or onto a protected file) through a symbolic link.
+- Prompt attachments are checked: files outside the project and `.bobiignore` files are dropped, text is masked.
+- Edits under `.git/` ask even with an `edit` auto-approval; nested `AGENTS.md` files are ignored in untrusted projects.
+
 ## [1.3.0] – 2026-11-20
 
 Security release: fixes the low findings of the security review of 2026-11-19.
