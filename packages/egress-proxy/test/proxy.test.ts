@@ -241,3 +241,39 @@ describe("proxy resolution and idle tunnels (review 2026-11-19, M6)", () => {
     }
   })
 })
+
+describe("large transfers (review 2026-12-05, H-6)", () => {
+  const big = "z".repeat(48_000_000)
+  test("an upstream response of many MB arrives complete, through the proxy", async () => {
+    const origin = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response(big) })
+    const proxy = startProxy({ rules: parseAllowlist(`127.0.0.1:${origin.port}`), log: () => {} })
+    try {
+      const plain = await fetch(`http://127.0.0.1:${origin.port}/`, { proxy: proxy.url })
+      expect((await plain.text()).length).toBe(big.length)
+    } finally {
+      proxy.stop()
+      origin.stop(true)
+    }
+  }, 60_000)
+
+  test("a request body of many MB reaches the upstream complete", async () => {
+    let received = 0
+    const origin = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: async (r) => (received = (await r.text()).length, new Response("ok")) })
+    const proxy = startProxy({ rules: parseAllowlist(`127.0.0.1:${origin.port}`), log: () => {} })
+    try {
+      const res = await fetch(`http://127.0.0.1:${origin.port}/`, { method: "POST", body: big, proxy: proxy.url })
+      expect(await res.text()).toBe("ok")
+      expect(received).toBe(big.length)
+    } finally {
+      proxy.stop()
+      origin.stop(true)
+    }
+  }, 60_000)
+})
+
+test("the proxy's and the browser's address tables are the same code", async () => {
+  const a = await Bun.file(new URL("../src/address.ts", import.meta.url)).text()
+  const b = await Bun.file(new URL("../../browser/src/address.ts", import.meta.url)).text()
+  const body = (t: string) => t.slice(t.indexOf("const V4_PRIVATE"), t.indexOf("/** True when a host name") === -1 ? undefined : t.indexOf("/** True when a host name"))
+  expect(body(b).trim()).toBe(body(a).trim())
+})

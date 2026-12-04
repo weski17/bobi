@@ -97,6 +97,10 @@ describe("private addresses", () => {
   test("loopback, private, link-local, CGNAT and their IPv6 forms are private", () => {
     for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "::", "fd00::1", "fe80::1", "::ffff:10.0.0.1", "[::1]"])
       expect(isPrivateAddress(ip)).toBe(true)
+    // IPv4 inside IPv6 in every notation, NAT64, 6to4, multicast, documentation and reserved ranges (review M-8, N-13).
+    for (const ip of ["::ffff:7f00:1", "[::ffff:a9fe:a9fe]", "::127.0.0.1", "::ffff:0:0", "64:ff9b::7f00:1", "2002:7f00:1::1", "ff02::1", "2001:db8::1", "fec0::1", "fe80::1%eth0", "224.0.0.1", "255.255.255.255", "198.18.0.1", "192.0.0.8"])
+      expect(isPrivateAddress(ip)).toBe(true)
+    for (const ip of ["::ffff:808:808", "64:ff9b::808:808", "2002:808:808::1", "2606:4700::1111", "1.1.1.1"]) expect(isPrivateAddress(ip)).toBe(false)
     for (const ip of ["8.8.8.8", "172.32.0.1", "192.169.0.1", "100.128.0.1", "2001:4860:4860::8888", "example.com"]) expect(isPrivateAddress(ip)).toBe(false)
   })
 
