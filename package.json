@@ -9,6 +9,9 @@
     "packages/*",
     "mcp-servers/*"
   ],
+  "overrides": {
+    "cross-spawn": "^7.1.2"
+  },
   "scripts": {
     "postinstall": "bun scripts/apply-patches.ts && bun scripts/link-upstream.ts",
     "test": "bun test ./packages ./mcp-servers ./tests/integration ./tests/redteam ./tests/load",

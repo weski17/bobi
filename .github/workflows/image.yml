@@ -10,10 +10,15 @@ name: image
 #                with the bundled model); only then is it pushed, and `latest` only exists for tested images.
 #
 # Pull requests that touch the image build it (and test the demo) without publishing anything.
+# Every Monday the images are rebuilt from main: the base layers pick up the Debian fixes of the week, the Trivy scan
+# runs again, and only a green result is published (security review 2026-12-05, H-4). A red run is the signal that a
+# new vulnerability needs a decision; nothing is published in that case.
 on:
   push:
     branches: [main]
     tags: ["v*"]
+  schedule:
+    - cron: "47 4 * * 1"
   pull_request:
     paths:
       - "sandbox/**"

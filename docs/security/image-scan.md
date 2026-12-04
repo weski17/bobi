@@ -31,6 +31,20 @@ Debian packages are different: the base image is pinned by digest, but the build
 security fixes published after the pin are installed at build time. Example: CVE-2026-85091 (`zlib1g`, heap buffer
 overflow) failed the image build from 2026-11-07 until that step was added; it is fixed, not listed.
 
+## Scheduled rebuild (since 2026-12-05)
+
+New advisories appear between pushes, so the image workflow also runs **every Monday** on `main`: the base layers pick
+up that week's Debian fixes (the build argument `APT_REFRESH` carries the date), the scan runs again, and only a green
+result is published. A red Monday run means a new vulnerability needs a decision (fix or a reasoned entry); nothing
+is published in that case. Before this, the published images could age silently: on 2026-12-05 the `latest` images
+(built 2026-11-29) carried 29 fixable HIGH/CRITICAL findings that were published after the build.
+
+Entries added that day (`expired_at` 2027-01-15, shorter than the baseline so that the engine update is due first;
+each names the exact file): `cross-spawn` in the engine (Windows-only flaws), `tar` in the engine (build and
+install tooling, needs a crafted archive) and `ws` in the engine (memory exhaustion by a malicious WebSocket peer;
+reachable by an authenticated peer, so treat it as the entry that matters). Bobi's own `cross-spawn` is fixed
+(`overrides` in the root `package.json`).
+
 ## Rules
 
 1. A new finding fails the build. Fix it (update the dependency or base image) or, after looking at it, add an entry
