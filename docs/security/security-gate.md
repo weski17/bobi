@@ -13,7 +13,10 @@ Workflow: [`.github/workflows/security.yml`](../../.github/workflows/security.ym
 | `security-gate` | – | any job above not green | ✔ | ✔ |
 | `security-agent` | Bobi, mode `security-ci` | never (advice) | changed files, one comment | – |
 
-A merge is a push to `main`, so every merge is scanned again with the merged result.
+A merge is a push to `main`, so every merge is scanned again with the merged result. The gate also runs **daily** on
+`main` (whole code, whole history): advisories are published all the time, and a quiet week must not be a blind week.
+A red daily run is not a failed change, it is a new finding: look at it, fix or decide. (GitHub switches scheduled
+workflows off after 60 days without repository activity; a push re-enables them.)
 
 ## Making it block
 
