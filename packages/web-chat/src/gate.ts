@@ -102,6 +102,16 @@ export function upstreamQuery(url: URL, directory: string): string {
 /** The request body; a new session is always opened in the gate's own folder. */
 export async function upstreamBody(request: Request, url: URL, directory: string): Promise<ArrayBuffer | string> {
   const body = await request.arrayBuffer()
+  // A visitor sends text only: file attachments would be read from the server's disk (security review 2026-12-05, H-3).
+  if (request.method === "POST" && /^\/api\/session\/[^/]+\/prompt$/.test(url.pathname)) {
+    try {
+      const value: unknown = JSON.parse(new TextDecoder().decode(body))
+      const text = value && typeof value === "object" ? (value as { text?: unknown }).text : undefined
+      return JSON.stringify({ text: typeof text === "string" ? text : "" })
+    } catch {
+      return JSON.stringify({ text: "" })
+    }
+  }
   if (url.pathname !== "/api/session" || request.method !== "POST") return body
   let parsed: Record<string, unknown> = {}
   try {
