@@ -46,27 +46,41 @@ function groups(ip: string): number[] | undefined {
 }
 
 const dotted = (hi: number, lo: number) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`
+const allZero = (g: readonly number[], from: number, to: number) => g.slice(from, to).every((x) => x === 0)
+
+/** The IPv4 address carried inside an IPv6 one: mapped, compatible, NAT64 (64:ff9b::/96) or 6to4 (2002::/16). */
+function embeddedV4(g: readonly number[]): string | undefined {
+  if (allZero(g, 0, 5) && (g[5] === 0xffff || g[5] === 0)) return dotted(g[6]!, g[7]!)
+  if (g[0] === 0x64 && g[1] === 0xff9b && allZero(g, 2, 6)) return dotted(g[6]!, g[7]!)
+  if (g[0] === 0x2002) return dotted(g[1]!, g[2]!)
+  return undefined
+}
+
+/** IPv6 prefixes that are never public: unique local, link-local, site-local, multicast, documentation. */
+const V6_PRIVATE: readonly [first: number, mask: number, second?: number][] = [
+  [0xfc00, 0xfe00], // fc00::/7
+  [0xfe80, 0xffc0], // fe80::/10
+  [0xfec0, 0xffc0], // fec0::/10
+  [0xff00, 0xff00], // ff00::/8
+  [0x2001, 0xffff, 0x0db8], // 2001:db8::/32
+]
+
+function isPrivateV6(g: readonly number[]): boolean {
+  const embedded = embeddedV4(g)
+  if (embedded !== undefined && isPrivateV4(embedded)) return true
+  return V6_PRIVATE.some(([first, mask, second]) => (g[0]! & mask) === first && (second === undefined || g[1] === second))
+}
 
 /**
  * True for loopback, private, link-local, carrier-grade NAT, multicast, documentation, reserved and unspecified
  * addresses (IPv4 and IPv6), including IPv4 inside IPv6 in every notation: ::ffff:127.0.0.1, ::ffff:7f00:1,
- * ::127.0.0.1, NAT64 (64:ff9b::/96) and 6to4 (2002::/16). Security review 2026-12-05, M-8 and N-13.
+ * ::127.0.0.1, NAT64 and 6to4. Security review 2026-12-05, M-8 and N-13.
  */
 export function isPrivateAddress(raw: string): boolean {
   const ip = raw.replace(/^\[|\]$/g, "").toLowerCase().split("%")[0]!
   if (isIP(ip) === 4) return isPrivateV4(ip)
   const g = groups(ip)
-  if (!g) return false
-  const [a, b, c, d, e, f, x, y] = g as [number, number, number, number, number, number, number, number]
-  if (a === 0 && b === 0 && c === 0 && d === 0 && e === 0 && (f === 0xffff || f === 0)) return isPrivateV4(dotted(x, y)) // mapped, compatible, ::, ::1
-  if (a === 0 && b === 0 && c === 0 && d === 0 && e === 0 && f === 0 && x === 0 && y <= 1) return true
-  if (a === 0x64 && b === 0xff9b && c === 0 && d === 0 && e === 0 && f === 0) return isPrivateV4(dotted(x, y)) // NAT64
-  if (a === 0x2002) return isPrivateV4(dotted(b, c)) // 6to4
-  if ((a & 0xfe00) === 0xfc00) return true // fc00::/7 unique local
-  if ((a & 0xffc0) === 0xfe80 || (a & 0xffc0) === 0xfec0) return true // link-local, site-local
-  if ((a & 0xff00) === 0xff00) return true // multicast
-  if (a === 0x2001 && b === 0x0db8) return true // documentation
-  return false
+  return g ? isPrivateV6(g) : false
 }
 
 /** True when a host name is or resolves to a private address (see isPrivateAddress). Unresolvable names count as public. */

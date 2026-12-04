@@ -5,7 +5,7 @@ import type { Socket } from "bun"
 export class Pipe {
   private queue: Uint8Array[] = []
   private ending = false
-  constructor(private readonly socket: Socket<any>) {}
+  constructor(private readonly socket: Socket<unknown>) {}
 
   send(chunk: Uint8Array) {
     if (this.queue.length) return void this.queue.push(chunk)

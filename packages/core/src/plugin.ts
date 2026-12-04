@@ -94,6 +94,23 @@ export function isLauncherCommand(command: string): boolean {
   return first === "git" && words.slice(1).some((w) => w === "-c" || w.startsWith("-c") || w.startsWith("--exec-path") || w.startsWith("--config-env") || w === "--upload-pack" || w.startsWith("--upload-pack="))
 }
 
+/** Remembers what a shell or MCP-style tool call was asked to do, by call id, for the permission hook (C-5, M-6). */
+export function rememberCall(event: { id: unknown; tool: string; input: unknown }, shellCommands: Map<string, string>, toolInputs: Map<string, unknown>): void {
+  const command = event.tool === "shell" ? (event.input as { command?: unknown } | undefined)?.command : undefined
+  if (typeof command === "string") shellCommands.set(String(event.id), command)
+  if (event.tool.includes("_")) toolInputs.set(String(event.id), event.input)
+}
+
+/**
+ * An MCP tool is asked as "<server>_<tool>: *": the card would not show what is about to be sent. Shows the arguments,
+ * masked and shortened (review 2026-12-05, M-6). `resources` is changed in place.
+ */
+export function showToolInput(resources: string[], input: unknown, mask: (text: string) => string): void {
+  if (input === undefined || resources.length !== 1 || resources[0] !== "*") return
+  const shown = mask(JSON.stringify(input) ?? "")
+  resources[0] = shown.length > 500 ? `${shown.slice(0, 500)}…` : shown
+}
+
 /** Bobi's last word on every permission decision of the engine. */
 export function enforcePolicy(d: Decision, rawCommand?: string): void {
   if (stillAsks(d, rawCommand)) d.effect = "ask"
@@ -363,11 +380,7 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
       // 3. Before a tool runs: .bobiignore and the mode's edit restriction.
       await ctx.tool.hook("execute.before", (event) => {
         started.set(event.id, Date.now())
-        if (event.tool === "shell") {
-          const command = (event.input as { command?: unknown })?.command
-          if (typeof command === "string") shellCommands.set(String(event.id), command)
-        }
-        if (event.tool.includes("_")) toolInputs.set(String(event.id), event.input)
+        rememberCall(event, shellCommands, toolInputs)
         if (String(event.agent) === A2A_AGENT && !A2A_TOOLS.has(event.tool)) throw new Error(`${event.tool} is not available to requests from other agents (read-only).`)
         if (event.tool === A2A_TOOL) {
           const mode = modeOf(String(event.agent))
@@ -444,12 +457,7 @@ export function createBobiCore(options: BobiCoreOptions): Plugin.Plugin & { read
         if (event.agent) sessionMode.set(String(event.sessionID), String(event.agent))
         const callId = event.source?.type === "tool" ? String(event.source.id) : undefined
         enforcePolicy(event, callId ? shellCommands.get(callId) : undefined)
-        // An MCP tool is asked as "<server>_<tool>: *": the card would not show what is about to be sent. Show the
-        // arguments, masked and shortened (review 2026-12-05, M-6).
-        if (callId && toolInputs.has(callId) && event.resources.length === 1 && event.resources[0] === "*") {
-          const shown = mask(JSON.stringify(toolInputs.get(callId)) ?? "")
-          ;(event.resources as string[])[0] = shown.length > 500 ? `${shown.slice(0, 500)}…` : shown
-        }
+        showToolInput(event.resources as string[], callId ? toolInputs.get(callId) : undefined, mask)
         audit.record({
           name: "bobi.permission",
           start: now,
