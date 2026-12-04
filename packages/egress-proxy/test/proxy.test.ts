@@ -277,3 +277,10 @@ test("the proxy's and the browser's address tables are the same code", async () 
   const body = (t: string) => t.slice(t.indexOf("const V4_PRIVATE"), t.indexOf("/** True when a host name") === -1 ? undefined : t.indexOf("/** True when a host name"))
   expect(body(b).trim()).toBe(body(a).trim())
 })
+
+test("the proxy's own copy of the address table covers every notation", async () => {
+  const { isPrivateAddress } = await import("../src/address.ts")
+  for (const ip of ["127.0.0.1", "10.1.2.3", "224.0.0.1", "255.255.255.255", "::1", "::", "::ffff:7f00:1", "[::ffff:a9fe:a9fe]", "::ffff:10.0.0.1", "::127.0.0.1", "64:ff9b::7f00:1", "2002:7f00:1::1", "fd00::1", "fe80::1%eth0", "fec0::1", "ff02::1", "2001:db8::1"])
+    expect(isPrivateAddress(ip)).toBe(true)
+  for (const ip of ["8.8.8.8", "1.1.1.1", "::ffff:808:808", "64:ff9b::808:808", "2002:808:808::1", "2606:4700::1111", "example.com", "not an ip"]) expect(isPrivateAddress(ip)).toBe(false)
+})
