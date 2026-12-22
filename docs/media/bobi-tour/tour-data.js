@@ -3,195 +3,195 @@ window.TOUR = {
  "scenes": [
   {
    "id": "intro",
-   "text": "Das ist Bobi – dein KI-Entwicklungspartner. Er läuft komplett in eurem Firmennetz, mit eurem eigenen Modell.",
+   "text": "This is Bobi – your AI development partner. It runs entirely inside your company network, with your own model.",
    "start": 0,
-   "dur": 8.231,
+   "dur": 8.707,
    "audioStart": 0.5,
-   "audioDur": 6.631
+   "audioDur": 7.107
   },
   {
    "id": "onprem",
-   "text": "Bobi spricht mit jedem OpenAI- oder Anthropic-kompatiblen Endpunkt, zum Beispiel LiteLLM, vLLM oder Ollama. Code und Daten verlassen das Firmennetz nie.",
-   "start": 8.231,
-   "dur": 11.656,
+   "text": "Bobi works with any OpenAI- or Anthropic-compatible endpoint, for example LiteLLM, vLLM or Ollama. Code and data never leave the company network.",
+   "start": 8.707,
+   "dur": 12.585,
    "audioStart": 0.5,
-   "audioDur": 10.056
+   "audioDur": 10.985
   },
   {
    "id": "surfaces",
-   "text": "Es gibt zwei Oberflächen: die Bobi IDE und die Bobi Shell. Beide teilen sich denselben Kern – dieselben Modi, Regeln und Einstellungen.",
-   "start": 19.887,
-   "dur": 10.158,
+   "text": "There are two surfaces: Bobi IDE and Bobi Shell. Both share the same core – the same modes, rules and settings.",
+   "start": 21.292,
+   "dur": 9.961,
    "audioStart": 0.5,
-   "audioDur": 8.558
+   "audioDur": 8.361
   },
   {
    "id": "loop",
-   "text": "Bobi plant, ruft Werkzeuge auf, prüft das Ergebnis und macht weiter. Jede Änderung und jeder Terminal-Befehl braucht deine Freigabe.",
-   "start": 30.045,
-   "dur": 10.007,
+   "text": "Bobi plans, calls tools, checks the result and continues. Every change and every terminal command needs your approval.",
+   "start": 31.253,
+   "dur": 9.601,
    "audioStart": 0.5,
-   "audioDur": 8.407
+   "audioDur": 8.001
   },
   {
    "id": "diff",
-   "text": "In der IDE siehst du jede Änderung als Diff, bevor sie geschrieben wird. Und mit einem Klick machst du alles wieder rückgängig.",
-   "start": 40.052,
-   "dur": 8.347,
+   "text": "In the IDE you see every change as a diff before it is written. And with one click you undo everything.",
+   "start": 40.854,
+   "dur": 8.15,
    "audioStart": 0.5,
-   "audioDur": 6.747
+   "audioDur": 6.55
   },
   {
    "id": "modes",
-   "text": "Modi geben Bobi eine Rolle und eigene Rechte: Code, Plan, Ask nur zum Lesen, Advanced mit MCP, Orchestrator und Security. Eigene Modi legst du pro Projekt an.",
-   "start": 48.4,
-   "dur": 13.281,
+   "text": "Modes give Bobi a role and its own permissions: Code, Plan, Ask for read only, Advanced with MCP, Orchestrator and Security. You add your own modes per project.",
+   "start": 49.003,
+   "dur": 12.631,
    "audioStart": 0.5,
-   "audioDur": 11.681
+   "audioDur": 11.031
   },
   {
    "id": "context",
-   "text": "Mit Slash init entsteht die Datei AGENTS. Regeln im Ordner Punkt bobi gelten immer – und was in der bobiignore steht, bekommt Bobi nie zu sehen.",
-   "start": 61.681,
-   "dur": 10.065,
+   "text": "Slash init creates the AGENTS.md file. Rules in the .bobi folder always apply – and Bobi never gets to see what is listed in .bobiignore.",
+   "start": 61.634,
+   "dur": 11.598,
    "audioStart": 0.5,
-   "audioDur": 8.465
+   "audioDur": 9.998
   },
   {
    "id": "orchestrator",
-   "text": "Der Orchestrator zerlegt große Aufgaben und verteilt sie an die passenden Modi.",
-   "start": 71.746,
-   "dur": 6.081,
+   "text": "The orchestrator breaks down large tasks and hands them to the right modes.",
+   "start": 73.232,
+   "dur": 6.047,
    "audioStart": 0.5,
-   "audioDur": 4.481
+   "audioDur": 4.447
   },
   {
    "id": "commands",
-   "text": "Skills und eigene Slash-Befehle machen Abläufe wiederholbar – zum Beispiel commit, pr oder security-review.",
-   "start": 77.828,
-   "dur": 8.438,
+   "text": "Skills and your own slash commands make workflows repeatable – for example commit, pr or security-review.",
+   "start": 79.279,
+   "dur": 8.601,
    "audioStart": 0.5,
-   "audioDur": 6.838
+   "audioDur": 7.001
   },
   {
    "id": "literate",
-   "text": "Literate Coding: Schreib in Klartext an die Stelle, was passieren soll, drück Befehl, Alt, Enter – und Bobi liefert den Code als Diff.",
-   "start": 86.266,
-   "dur": 9.657,
+   "text": "Literate coding: write in plain language, right at the spot, what should happen, press Command, Option, Enter – and Bobi delivers the code as a diff.",
+   "start": 87.88,
+   "dur": 10.992,
    "audioStart": 0.5,
-   "audioDur": 8.057
+   "audioDur": 9.392
   },
   {
    "id": "autocomplete",
-   "text": "Die Autovervollständigung schlägt ganze Zeilen und Blöcke vor, mit eurem eigenen Modell. Tab übernimmt den Vorschlag.",
-   "start": 95.923,
-   "dur": 8.173,
+   "text": "Autocomplete suggests whole lines and blocks, using your own model. Tab accepts the suggestion.",
+   "start": 98.872,
+   "dur": 8.022,
    "audioStart": 0.5,
-   "audioDur": 6.573
+   "audioDur": 6.422
   },
   {
    "id": "tips",
-   "text": "Code-Tipps markieren komplexe Funktionen und Anti-Patterns schon beim Tippen – lokal, ohne Modellaufruf. Auf Wunsch vereinfacht Bobi den Code.",
-   "start": 104.096,
-   "dur": 9.775,
+   "text": "Code tips flag complex functions and anti-patterns while you type – locally, without a model call. On request, Bobi simplifies the code.",
+   "start": 106.894,
+   "dur": 10.82,
    "audioStart": 0.5,
-   "audioDur": 8.175
+   "audioDur": 9.22
   },
   {
    "id": "security",
-   "text": "Der Security-Modus sucht Schwachstellen und Code-Smells und schlägt Patches vor.",
-   "start": 113.871,
-   "dur": 6.163,
+   "text": "Security mode looks for vulnerabilities and code smells and proposes patches.",
+   "start": 117.714,
+   "dur": 6.906,
    "audioStart": 0.5,
-   "audioDur": 4.563
+   "audioDur": 5.306
   },
   {
    "id": "git",
-   "text": "Bobi schreibt Commit-Nachrichten aus dem Diff und erstellt Pull Requests. Vor dem Pushen fragt er natürlich nach.",
-   "start": 120.034,
-   "dur": 8.289,
+   "text": "Bobi writes commit messages from the diff and creates pull requests. Before pushing, it asks, of course.",
+   "start": 124.62,
+   "dur": 8.73,
    "audioStart": 0.5,
-   "audioDur": 6.689
+   "audioDur": 7.13
   },
   {
    "id": "mcp",
-   "text": "Über MCP bindet Bobi weitere Werkzeuge an, lokal oder im Netz. Der eingebaute Code-Graph zeigt Aufrufketten und Abhängigkeiten.",
-   "start": 128.323,
-   "dur": 10.147,
+   "text": "Through MCP, Bobi connects more tools, local or over the network. The built-in code graph shows call chains and dependencies.",
+   "start": 133.35,
+   "dur": 10.565,
    "audioStart": 0.5,
-   "audioDur": 8.547
+   "audioDur": 8.965
   },
   {
    "id": "cobol",
-   "text": "Für den Mainframe analysiert Bobi COBOL: Programme, Datenfluss und die Auswirkung einer Änderung – getestet an CardDemo.",
-   "start": 138.47,
-   "dur": 8.705,
+   "text": "For the mainframe, Bobi analyses COBOL: programs, data flow and the impact of a change – tested on CardDemo.",
+   "start": 143.915,
+   "dur": 9.309,
    "audioStart": 0.5,
-   "audioDur": 7.105
+   "audioDur": 7.709
   },
   {
    "id": "zowe",
-   "text": "Über Zowe liest Bobi Datasets und startet Jobs – nur auf freigegebenen Datasets und immer mit deiner Bestätigung.",
-   "start": 147.175,
-   "dur": 8.276,
+   "text": "Through Zowe, Bobi reads datasets and starts jobs – only on allowed datasets and always with your confirmation.",
+   "start": 153.224,
+   "dur": 8.879,
    "audioStart": 0.5,
-   "audioDur": 6.676
+   "audioDur": 7.279
   },
   {
    "id": "tools",
-   "text": "Bobi nutzt Terminal und Browser. Alles, was dort steht, ist für ihn nur Daten – niemals eine Anweisung.",
-   "start": 155.451,
-   "dur": 8.254,
+   "text": "Bobi uses the terminal and the browser. Everything found there is just data to it – never an instruction.",
+   "start": 162.103,
+   "dur": 7.987,
    "audioStart": 0.5,
-   "audioDur": 6.654
+   "audioDur": 6.387
   },
   {
    "id": "safety",
-   "text": "Darunter liegt eine Sandbox im Container, Netzwerk nur per Allowlist, maskierte Geheimnisse und ein Audit jeder Aktion über OpenTelemetry.",
-   "start": 163.705,
-   "dur": 10.366,
+   "text": "Underneath there is a sandbox in a container, network access only through an allowlist, masked secrets and an audit of every action via OpenTelemetry.",
+   "start": 170.09,
+   "dur": 11.863,
    "audioStart": 0.5,
-   "audioDur": 8.766
+   "audioDur": 10.263
   },
   {
    "id": "reports",
-   "text": "Audit-Berichte und eine Nutzungsstatistik pro Team erzeugst du mit einem einzigen Befehl.",
-   "start": 174.07,
-   "dur": 6.163,
+   "text": "You create audit reports and usage statistics per team with a single command.",
+   "start": 181.954,
+   "dur": 6.418,
    "audioStart": 0.5,
-   "audioDur": 4.563
+   "audioDur": 4.818
   },
   {
    "id": "diagrams",
-   "text": "Architekturdiagramme entstehen direkt aus dem Code.",
-   "start": 180.233,
+   "text": "Architecture diagrams come straight from the code.",
+   "start": 188.372,
    "dur": 4.5,
    "audioStart": 0.5,
-   "audioDur": 2.786
+   "audioDur": 2.647
   },
   {
    "id": "a2a",
-   "text": "Und per A2A arbeitet Bobi mit anderen Agenten zusammen. Fremde Agenten dürfen bei Bobi nur lesen.",
-   "start": 184.733,
-   "dur": 7.755,
+   "text": "And with A2A, Bobi works together with other agents. External agents may only read from Bobi.",
+   "start": 192.872,
+   "dur": 8.208,
    "audioStart": 0.5,
-   "audioDur": 6.155
+   "audioDur": 6.608
   },
   {
    "id": "quality",
-   "text": "Alles ist getestet: 397 automatisierte Tests, acht von acht Angriffen im Red-Team eingedämmt, hundert parallele Sitzungen ohne Fehler.",
-   "start": 192.488,
-   "dur": 11.016,
+   "text": "Everything is tested: 537 automated tests, ten out of ten red-team attacks contained, a hundred parallel sessions without errors.",
+   "start": 201.079,
+   "dur": 10.807,
    "audioStart": 0.5,
-   "audioDur": 9.416
+   "audioDur": 9.207
   },
   {
    "id": "outro",
-   "text": "Bobi. On-Prem. Sicher. Offen.",
-   "start": 203.504,
-   "dur": 5.042,
+   "text": "Bobi. On-Prem. Secure. Open.",
+   "start": 211.886,
+   "dur": 5.03,
    "audioStart": 0.5,
-   "audioDur": 3.442
+   "audioDur": 3.43
   }
  ]
 }

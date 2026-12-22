@@ -6,7 +6,7 @@ cloud service, without code or data leaving the network. There are two surfaces 
 
 This handbook is for developers who use Bobi and for teams that operate Bobi. Technical decisions are in the
 [ADRs](adr/README.md), short demonstrations in [`demos/`](demos/).
-A video tour of all features (German narration) is at [`media/bobi-tour/bobi-tour.mp4`](media/bobi-tour/bobi-tour.mp4).
+A video tour of all features is at [`media/bobi-tour/bobi-tour.mp4`](media/bobi-tour/bobi-tour.mp4).
 
 **Contents**
 
@@ -806,5 +806,5 @@ sandbox 7/7, red team 8/8, Semgrep 0 findings, load test 300 tasks without error
 - Inbound A2A uses one shared token for all calling agents (no identity per agent).
 - With many parallel sessions on one server, Bobi's own share of the response time increases (≈ 1.1 s at 100).
 - Bobi IDE runs from source; a distributable package must remove Code-OSS's proprietary Copilot packages.
-- The video tour is narrated with Piper and the freely licensed voice “Thorsten” (model MIT, data CC0); the
+- The video tour is narrated with Piper and the freely licensed voice “LJ Speech” (model MIT, data public domain); the
   fallback with the macOS voice is intended for drafts only (Apple licence: non-commercial).

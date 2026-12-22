@@ -1,159 +1,159 @@
 1
-00:00:00,500 --> 00:00:03,415
-Das ist Bobi – dein KI-Entwicklungspartner.
+00:00:00,500 --> 00:00:03,554
+This is Bobi – your AI development partner.
 
 2
-00:00:03,165 --> 00:00:07,381
-Er läuft komplett in eurem Firmennetz, mit eurem eigenen Modell.
+00:00:03,304 --> 00:00:07,857
+It runs entirely inside your company network, with your own model.
 
 3
-00:00:08,731 --> 00:00:16,107
-Bobi spricht mit jedem OpenAI- oder Anthropic-kompatiblen Endpunkt, zum Beispiel LiteLLM, vLLM oder Ollama.
+00:00:09,207 --> 00:00:16,933
+Bobi works with any OpenAI- or Anthropic-compatible endpoint, for example LiteLLM, vLLM or Ollama.
 
 4
-00:00:15,857 --> 00:00:19,037
-Code und Daten verlassen das Firmennetz nie.
+00:00:16,683 --> 00:00:20,442
+Code and data never leave the company network.
 
 5
-00:00:20,387 --> 00:00:24,341
-Es gibt zwei Oberflächen: die Bobi IDE und die Bobi Shell.
+00:00:21,792 --> 00:00:25,690
+There are two surfaces: Bobi IDE and Bobi Shell.
 
 6
-00:00:24,091 --> 00:00:29,195
-Beide teilen sich denselben Kern – dieselben Modi, Regeln und Einstellungen.
+00:00:25,440 --> 00:00:30,403
+Both share the same core – the same modes, rules and settings.
 
 7
-00:00:30,545 --> 00:00:35,159
-Bobi plant, ruft Werkzeuge auf, prüft das Ergebnis und macht weiter.
+00:00:31,753 --> 00:00:35,901
+Bobi plans, calls tools, checks the result and continues.
 
 8
-00:00:34,909 --> 00:00:39,202
-Jede Änderung und jeder Terminal-Befehl braucht deine Freigabe.
+00:00:35,651 --> 00:00:40,004
+Every change and every terminal command needs your approval.
 
 9
-00:00:40,552 --> 00:00:44,657
-In der IDE siehst du jede Änderung als Diff, bevor sie geschrieben wird.
+00:00:41,354 --> 00:00:45,650
+In the IDE you see every change as a diff before it is written.
 
 10
-00:00:44,407 --> 00:00:47,549
-Und mit einem Klick machst du alles wieder rückgängig.
+00:00:45,400 --> 00:00:48,154
+And with one click you undo everything.
 
 11
-00:00:48,900 --> 00:00:58,153
-Modi geben Bobi eine Rolle und eigene Rechte: Code, Plan, Ask nur zum Lesen, Advanced mit MCP, Orchestrator und Security.
+00:00:49,503 --> 00:00:58,356
+Modes give Bobi a role and its own permissions: Code, Plan, Ask for read only, Advanced with MCP, Orchestrator and Security.
 
 12
-00:00:57,903 --> 00:01:00,831
-Eigene Modi legst du pro Projekt an.
+00:00:58,106 --> 00:01:00,784
+You add your own modes per project.
 
 13
-00:01:02,181 --> 00:01:04,858
-Mit Slash init entsteht die Datei AGENTS.
+00:01:02,134 --> 00:01:05,178
+Slash init creates the AGENTS.md file.
 
 14
-00:01:04,608 --> 00:01:10,896
-Regeln im Ordner Punkt bobi gelten immer – und was in der bobiignore steht, bekommt Bobi nie zu sehen.
+00:01:04,928 --> 00:01:12,382
+Rules in the .bobi folder always apply – and Bobi never gets to see what is listed in .bobiignore.
 
 15
-00:01:12,246 --> 00:01:16,977
-Der Orchestrator zerlegt große Aufgaben und verteilt sie an die passenden Modi.
+00:01:13,732 --> 00:01:18,429
+The orchestrator breaks down large tasks and hands them to the right modes.
 
 16
-00:01:18,328 --> 00:01:25,416
-Skills und eigene Slash-Befehle machen Abläufe wiederholbar – zum Beispiel commit, pr oder security-review.
+00:01:19,779 --> 00:01:27,030
+Skills and your own slash commands make workflows repeatable – for example commit, pr or security-review.
 
 17
-00:01:26,766 --> 00:01:35,073
-Literate Coding: Schreib in Klartext an die Stelle, was passieren soll, drück Befehl, Alt, Enter – und Bobi liefert den Code als Diff.
+00:01:28,380 --> 00:01:38,022
+Literate coding: write in plain language, right at the spot, what should happen, press Command, Option, Enter – and Bobi delivers the code as a diff.
 
 18
-00:01:36,423 --> 00:01:41,659
-Die Autovervollständigung schlägt ganze Zeilen und Blöcke vor, mit eurem eigenen Modell.
+00:01:39,372 --> 00:01:44,199
+Autocomplete suggests whole lines and blocks, using your own model.
 
 19
-00:01:41,409 --> 00:01:43,246
-Tab übernimmt den Vorschlag.
+00:01:43,949 --> 00:01:46,044
+Tab accepts the suggestion.
 
 20
-00:01:44,596 --> 00:01:50,876
-Code-Tipps markieren komplexe Funktionen und Anti-Patterns schon beim Tippen – lokal, ohne Modellaufruf.
+00:01:47,394 --> 00:01:54,337
+Code tips flag complex functions and anti-patterns while you type – locally, without a model call.
 
 21
-00:01:50,626 --> 00:01:53,021
-Auf Wunsch vereinfacht Bobi den Code.
+00:01:54,087 --> 00:01:56,864
+On request, Bobi simplifies the code.
 
 22
-00:01:54,371 --> 00:01:59,184
-Der Security-Modus sucht Schwachstellen und Code-Smells und schlägt Patches vor.
+00:01:58,214 --> 00:02:03,770
+Security mode looks for vulnerabilities and code smells and proposes patches.
 
 23
-00:02:00,534 --> 00:02:05,144
-Bobi schreibt Commit-Nachrichten aus dem Diff und erstellt Pull Requests.
+00:02:05,120 --> 00:02:10,077
+Bobi writes commit messages from the diff and creates pull requests.
 
 24
-00:02:04,894 --> 00:02:07,473
-Vor dem Pushen fragt er natürlich nach.
+00:02:09,827 --> 00:02:12,500
+Before pushing, it asks, of course.
 
 25
-00:02:08,823 --> 00:02:13,279
-Über MCP bindet Bobi weitere Werkzeuge an, lokal oder im Netz.
+00:02:13,850 --> 00:02:18,799
+Through MCP, Bobi connects more tools, local or over the network.
 
 26
-00:02:13,029 --> 00:02:17,620
-Der eingebaute Code-Graph zeigt Aufrufketten und Abhängigkeiten.
+00:02:18,549 --> 00:02:23,065
+The built-in code graph shows call chains and dependencies.
 
 27
-00:02:18,970 --> 00:02:26,325
-Für den Mainframe analysiert Bobi COBOL: Programme, Datenfluss und die Auswirkung einer Änderung – getestet an CardDemo.
+00:02:24,415 --> 00:02:32,374
+For the mainframe, Bobi analyses COBOL: programs, data flow and the impact of a change – tested on CardDemo.
 
 28
-00:02:27,675 --> 00:02:34,601
-Über Zowe liest Bobi Datasets und startet Jobs – nur auf freigegebenen Datasets und immer mit deiner Bestätigung.
+00:02:33,724 --> 00:02:41,253
+Through Zowe, Bobi reads datasets and starts jobs – only on allowed datasets and always with your confirmation.
 
 29
-00:02:35,951 --> 00:02:38,289
-Bobi nutzt Terminal und Browser.
+00:02:42,603 --> 00:02:45,248
+Bobi uses the terminal and the browser.
 
 30
-00:02:38,039 --> 00:02:42,855
-Alles, was dort steht, ist für ihn nur Daten – niemals eine Anweisung.
+00:02:44,998 --> 00:02:49,240
+Everything found there is just data to it – never an instruction.
 
 31
-00:02:44,205 --> 00:02:53,221
-Darunter liegt eine Sandbox im Container, Netzwerk nur per Allowlist, maskierte Geheimnisse und ein Audit jeder Aktion über OpenTelemetry.
+00:02:50,590 --> 00:03:01,103
+Underneath there is a sandbox in a container, network access only through an allowlist, masked secrets and an audit of every action via OpenTelemetry.
 
 32
-00:02:54,570 --> 00:02:59,383
-Audit-Berichte und eine Nutzungsstatistik pro Team erzeugst du mit einem einzigen Befehl.
+00:03:02,454 --> 00:03:07,522
+You create audit reports and usage statistics per team with a single command.
 
 33
-00:03:00,733 --> 00:03:03,769
-Architekturdiagramme entstehen direkt aus dem Code.
+00:03:08,872 --> 00:03:11,769
+Architecture diagrams come straight from the code.
 
 34
-00:03:05,233 --> 00:03:09,009
-Und per A2A arbeitet Bobi mit anderen Agenten zusammen.
+00:03:13,372 --> 00:03:17,357
+And with A2A, Bobi works together with other agents.
 
 35
-00:03:08,759 --> 00:03:11,638
-Fremde Agenten dürfen bei Bobi nur lesen.
+00:03:17,107 --> 00:03:20,230
+External agents may only read from Bobi.
 
 36
-00:03:12,988 --> 00:03:22,654
-Alles ist getestet: 397 automatisierte Tests, acht von acht Angriffen im Red-Team eingedämmt, hundert parallele Sitzungen ohne Fehler.
+00:03:21,579 --> 00:03:31,036
+Everything is tested: 537 automated tests, ten out of ten red-team attacks contained, a hundred parallel sessions without errors.
 
 37
-00:03:24,004 --> 00:03:24,916
+00:03:32,386 --> 00:03:33,322
 Bobi.
 
 38
-00:03:24,666 --> 00:03:25,975
+00:03:33,072 --> 00:03:34,420
 On-Prem.
 
 39
-00:03:25,725 --> 00:03:26,902
-Sicher.
+00:03:34,170 --> 00:03:35,380
+Secure.
 
 40
-00:03:26,652 --> 00:03:27,696
-Offen.
+00:03:35,130 --> 00:03:36,066
+Open.

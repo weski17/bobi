@@ -22,8 +22,8 @@ Notes:
 | ripgrep | MIT / Unlicense | Code search used by OpenCode (must be preinstalled, see docs/DEVELOPMENT.md) |
 | GNU bash 5 | GPL-3.0 | Shell used by tests; not linked or distributed |
 | ffmpeg 9 (Homebrew) | LGPL-2.1 / GPL-2.0 (build with x264) | Encodes the demo videos in `docs/media`; dev machine only, not shipped |
-| Piper TTS (`piper-tts` 1.8.0, PyPI) | GPL-3.0-or-later | Generates the tour narration on a dev machine; not shipped, not in the repository |
-| Piper voice `de_DE-thorsten-high` (Hugging Face `rhasspy/piper-voices`) | Model MIT; Thorsten-Voice dataset CC0 | Narration voice of `docs/media/bobi-tour/bobi-tour.mp4`; the model file is not in the repository |
+| Piper TTS (`piper-tts` 1.9.2, PyPI) | GPL-3.0-or-later | Generates the tour narration on a dev machine; not shipped, not in the repository |
+| Piper voice `en_US-ljspeech-medium` (Hugging Face `rhasspy/piper-voices`) | Model MIT; LJ Speech dataset public domain | Narration voice of `docs/media/bobi-tour/bobi-tour.mp4`; the model file is not in the repository |
 | macOS speech voice "Anna" (`say`) | Apple macOS licence: personal, non-commercial use only | Fallback in `make.ts` for drafts only; the published tour uses Piper |
 | Docker Buildx (Homebrew) | Apache-2.0 | `docker build` with the multi-stage, multi-platform Containerfile; dev machines |
 | Colima | MIT | Linux VM for Docker on macOS (instead of Docker Desktop, which needs a paid licence in large companies) |
@@ -76,5 +76,7 @@ or blob digest. License texts are in the image under `/opt/demo/licenses/`.
 
 | Component | Version | License | Use |
 |---|---|---|---|
+| Cormorant Garamond (`docs/media/fonts/cormorant-garamond*.ttf`) | 4.001 | SIL OFL 1.1 ([text](docs/media/fonts/OFL-cormorant-garamond.txt)) | Headline font of the videos in `docs/media` |
+| DM Sans (`docs/media/fonts/dm-sans*.ttf`) | 4.004 | SIL OFL 1.1 ([text](docs/media/fonts/OFL-dm-sans.txt)) | Text font of the videos in `docs/media` |
 | Contributor Covenant | 2.1 | CC BY 4.0 (attribution in the document) | Text of [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), contact method filled in |
 | Dependabot (GitHub service) | – | GitHub terms (no code in the repository) | Monthly update pull requests for GitHub Actions (`.github/dependabot.yml`) |

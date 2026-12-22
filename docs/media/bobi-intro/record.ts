@@ -14,7 +14,7 @@ const args = process.argv.slice(2)
 const browser = await chromium.launch()
 const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
 await tab.goto(`file://${page}#record`)
-await tab.evaluate(() => document.fonts.ready)
+await tab.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())))
 
 if (args[0] === "--stills") {
   for (const t of args[1]!.split(",").map(Number)) {

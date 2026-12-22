@@ -1,108 +1,115 @@
 [
  {
   "id": "intro",
-  "text": "Das ist Bobi – dein KI-Entwicklungspartner. Er läuft komplett in eurem Firmennetz, mit eurem eigenen Modell."
+  "text": "This is Bobi – your AI development partner. It runs entirely inside your company network, with your own model.",
+  "speak": "This is Boby – your AI development partner. It runs entirely inside your company network, with your own model."
  },
  {
   "id": "onprem",
-  "text": "Bobi spricht mit jedem OpenAI- oder Anthropic-kompatiblen Endpunkt, zum Beispiel LiteLLM, vLLM oder Ollama. Code und Daten verlassen das Firmennetz nie.",
-  "speak": "Bobi spricht mit jedem OpenAI- oder Anthropic-kompatiblen Endpunkt, zum Beispiel Lait L L M, V L L M oder Ollama. Code und Daten verlassen das Firmennetz nie."
+  "text": "Bobi works with any OpenAI- or Anthropic-compatible endpoint, for example LiteLLM, vLLM or Ollama. Code and data never leave the company network.",
+  "speak": "Boby works with any OpenAI- or Anthropic compatible endpoint, for example LiteLLM, vLLM or Ollama. Code and data never leave the company network."
  },
  {
   "id": "surfaces",
-  "text": "Es gibt zwei Oberflächen: die Bobi IDE und die Bobi Shell. Beide teilen sich denselben Kern – dieselben Modi, Regeln und Einstellungen."
+  "text": "There are two surfaces: Bobi IDE and Bobi Shell. Both share the same core – the same modes, rules and settings.",
+  "speak": "There are two surfaces: Boby I D E and Boby Shell. Both share the same core – the same modes, rules and settings."
  },
  {
   "id": "loop",
-  "text": "Bobi plant, ruft Werkzeuge auf, prüft das Ergebnis und macht weiter. Jede Änderung und jeder Terminal-Befehl braucht deine Freigabe."
+  "text": "Bobi plans, calls tools, checks the result and continues. Every change and every terminal command needs your approval.",
+  "speak": "Boby plans, calls tools, checks the result and continues. Every change and every terminal command needs your approval."
  },
  {
   "id": "diff",
-  "text": "In der IDE siehst du jede Änderung als Diff, bevor sie geschrieben wird. Und mit einem Klick machst du alles wieder rückgängig."
+  "text": "In the IDE you see every change as a diff before it is written. And with one click you undo everything.",
+  "speak": "In the I D E you see every change as a diff before it is written. And with one click you undo everything."
  },
  {
   "id": "modes",
-  "text": "Modi geben Bobi eine Rolle und eigene Rechte: Code, Plan, Ask nur zum Lesen, Advanced mit MCP, Orchestrator und Security. Eigene Modi legst du pro Projekt an.",
-  "speak": "Modi geben Bobi eine Rolle und eigene Rechte: Code, Plan, Ask nur zum Lesen, Advanced mit M C P, Orchestrator und Security. Eigene Modi legst du pro Projekt an."
+  "text": "Modes give Bobi a role and its own permissions: Code, Plan, Ask for read only, Advanced with MCP, Orchestrator and Security. You add your own modes per project.",
+  "speak": "Modes give Boby a role and its own permissions: Code, Plan, Ask for read only, Advanced with MCP, Orchestrator and Security. You add your own modes per project."
  },
  {
   "id": "context",
-  "text": "Mit Slash init entsteht die Datei AGENTS. Regeln im Ordner Punkt bobi gelten immer – und was in der bobiignore steht, bekommt Bobi nie zu sehen.",
-  "speak": "Mit Slash init entsteht die Datei Agents. Regeln im Ordner Punkt Bobi gelten immer – und was in der Bobi-Ignore steht, bekommt Bobi nie zu sehen."
+  "text": "Slash init creates the AGENTS.md file. Rules in the .bobi folder always apply – and Bobi never gets to see what is listed in .bobiignore.",
+  "speak": "Slash init creates the AGENTS.md file. Rules in the dot Boby folder always apply – and Boby never gets to see what is listed in Boby ignore."
  },
  {
   "id": "orchestrator",
-  "text": "Der Orchestrator zerlegt große Aufgaben und verteilt sie an die passenden Modi."
+  "text": "The orchestrator breaks down large tasks and hands them to the right modes."
  },
  {
   "id": "commands",
-  "text": "Skills und eigene Slash-Befehle machen Abläufe wiederholbar – zum Beispiel commit, pr oder security-review.",
-  "speak": "Skills und eigene Slash-Befehle machen Abläufe wiederholbar – zum Beispiel Commit, P R oder Security-Review."
+  "text": "Skills and your own slash commands make workflows repeatable – for example commit, pr or security-review.",
+  "speak": "Skills and your own slash commands make workflows repeatable – for example commit, P R or security review."
  },
  {
   "id": "literate",
-  "text": "Literate Coding: Schreib in Klartext an die Stelle, was passieren soll, drück Befehl, Alt, Enter – und Bobi liefert den Code als Diff."
+  "text": "Literate coding: write in plain language, right at the spot, what should happen, press Command, Option, Enter – and Bobi delivers the code as a diff.",
+  "speak": "Literate coding: write in plain language, right at the spot, what should happen, press Command, Option, Enter – and Boby delivers the code as a diff."
  },
  {
   "id": "autocomplete",
-  "text": "Die Autovervollständigung schlägt ganze Zeilen und Blöcke vor, mit eurem eigenen Modell. Tab übernimmt den Vorschlag."
+  "text": "Autocomplete suggests whole lines and blocks, using your own model. Tab accepts the suggestion."
  },
  {
   "id": "tips",
-  "text": "Code-Tipps markieren komplexe Funktionen und Anti-Patterns schon beim Tippen – lokal, ohne Modellaufruf. Auf Wunsch vereinfacht Bobi den Code."
+  "text": "Code tips flag complex functions and anti-patterns while you type – locally, without a model call. On request, Bobi simplifies the code.",
+  "speak": "Code tips flag complex functions and anti-patterns while you type – locally, without a model call. On request, Boby simplifies the code."
  },
  {
   "id": "security",
-  "text": "Der Security-Modus sucht Schwachstellen und Code-Smells und schlägt Patches vor."
+  "text": "Security mode looks for vulnerabilities and code smells and proposes patches."
  },
  {
   "id": "git",
-  "text": "Bobi schreibt Commit-Nachrichten aus dem Diff und erstellt Pull Requests. Vor dem Pushen fragt er natürlich nach."
+  "text": "Bobi writes commit messages from the diff and creates pull requests. Before pushing, it asks, of course.",
+  "speak": "Boby writes commit messages from the diff and creates pull requests. Before pushing, it asks, of course."
  },
  {
   "id": "mcp",
-  "text": "Über MCP bindet Bobi weitere Werkzeuge an, lokal oder im Netz. Der eingebaute Code-Graph zeigt Aufrufketten und Abhängigkeiten.",
-  "speak": "Über M C P bindet Bobi weitere Werkzeuge an, lokal oder im Netz. Der eingebaute Code-Graph zeigt Aufrufketten und Abhängigkeiten."
+  "text": "Through MCP, Bobi connects more tools, local or over the network. The built-in code graph shows call chains and dependencies.",
+  "speak": "Through MCP, Boby connects more tools, local or over the network. The built-in code graph shows call chains and dependencies."
  },
  {
   "id": "cobol",
-  "text": "Für den Mainframe analysiert Bobi COBOL: Programme, Datenfluss und die Auswirkung einer Änderung – getestet an CardDemo.",
-  "speak": "Für den Mainframe analysiert Bobi Kobol: Programme, Datenfluss und die Auswirkung einer Änderung – getestet an Card Demo."
+  "text": "For the mainframe, Bobi analyses COBOL: programs, data flow and the impact of a change – tested on CardDemo.",
+  "speak": "For the mainframe, Boby analyses COBOL: programs, data flow and the impact of a change – tested on CardDemo."
  },
  {
   "id": "zowe",
-  "text": "Über Zowe liest Bobi Datasets und startet Jobs – nur auf freigegebenen Datasets und immer mit deiner Bestätigung.",
-  "speak": "Über Zowi liest Bobi Datasets und startet Jobs – nur auf freigegebenen Datasets und immer mit deiner Bestätigung."
+  "text": "Through Zowe, Bobi reads datasets and starts jobs – only on allowed datasets and always with your confirmation.",
+  "speak": "Through Zoe, Boby reads datasets and starts jobs – only on allowed datasets and always with your confirmation."
  },
  {
   "id": "tools",
-  "text": "Bobi nutzt Terminal und Browser. Alles, was dort steht, ist für ihn nur Daten – niemals eine Anweisung."
+  "text": "Bobi uses the terminal and the browser. Everything found there is just data to it – never an instruction.",
+  "speak": "Boby uses the terminal and the browser. Everything found there is just data to it – never an instruction."
  },
  {
   "id": "safety",
-  "text": "Darunter liegt eine Sandbox im Container, Netzwerk nur per Allowlist, maskierte Geheimnisse und ein Audit jeder Aktion über OpenTelemetry.",
-  "speak": "Darunter liegt eine Sandbox im Container, Netzwerk nur per Allowlist, maskierte Geheimnisse und ein Audit jeder Aktion über Open Telemetry."
+  "text": "Underneath there is a sandbox in a container, network access only through an allowlist, masked secrets and an audit of every action via OpenTelemetry."
  },
  {
   "id": "reports",
-  "text": "Audit-Berichte und eine Nutzungsstatistik pro Team erzeugst du mit einem einzigen Befehl."
+  "text": "You create audit reports and usage statistics per team with a single command."
  },
  {
   "id": "diagrams",
-  "text": "Architekturdiagramme entstehen direkt aus dem Code."
+  "text": "Architecture diagrams come straight from the code."
  },
  {
   "id": "a2a",
-  "text": "Und per A2A arbeitet Bobi mit anderen Agenten zusammen. Fremde Agenten dürfen bei Bobi nur lesen.",
-  "speak": "Und per A zwei A arbeitet Bobi mit anderen Agenten zusammen. Fremde Agenten dürfen bei Bobi nur lesen."
+  "text": "And with A2A, Bobi works together with other agents. External agents may only read from Bobi.",
+  "speak": "And with A2A, Boby works together with other agents. External agents may only read from Boby."
  },
  {
   "id": "quality",
-  "text": "Alles ist getestet: 397 automatisierte Tests, acht von acht Angriffen im Red-Team eingedämmt, hundert parallele Sitzungen ohne Fehler."
+  "text": "Everything is tested: 537 automated tests, ten out of ten red-team attacks contained, a hundred parallel sessions without errors."
  },
  {
   "id": "outro",
-  "text": "Bobi. On-Prem. Sicher. Offen.",
-  "speak": "Bobi. On-Prem. Sicher. Offen."
+  "text": "Bobi. On-Prem. Secure. Open.",
+  "speak": "Boby. On-Prem. Secure. Open."
  }
 ]
