@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/bobi-tour/bobi-tour.mp4"><b>▶ Watch the feature tour (3½ min)</b></a> ·
-  <a href="docs/HANDBUCH.md">Handbuch (Deutsch)</a> ·
+  <a href="docs/media/bobi-tour/bobi-tour.mp4"><b>▶ Watch the feature tour (3½ min, German)</b></a> ·
+  <a href="docs/HANDBOOK.md">Handbook</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -110,8 +110,8 @@ cd "$BOBI_PROJECT" && bobi attach http://127.0.0.1:4096
 Ready-made multi-platform images (private): `ghcr.io/weski17/bobi` (server) and `ghcr.io/weski17/bobi-demo` (with model),
 tagged per release (e.g. `1.3.0`, `1.3`) and `latest`.
 
-All settings with comments: [`bobi.example.jsonc`](bobi.example.jsonc) · full guide in German:
-[`docs/HANDBUCH.md`](docs/HANDBUCH.md).
+All settings with comments: [`bobi.example.jsonc`](bobi.example.jsonc) · full guide:
+[`docs/HANDBOOK.md`](docs/HANDBOOK.md).
 
 ## Try it in the browser – nothing to install
 
@@ -124,7 +124,7 @@ DEMO_BIND=0.0.0.0 docker compose -f compose.demo.yaml up -d      # → web chat 
 ```
 
 About 8 GB RAM and 4 CPU cores; the model runs on the CPU, so answers take a while. Details, TLS and automatic
-deployment: [DEPLOYMENT.md](docs/DEPLOYMENT.md) · [Handbuch](docs/HANDBUCH.md#demo-zum-ausprobieren-image-mit-modell) · image: `ghcr.io/weski17/bobi-demo`.
+deployment: [DEPLOYMENT.md](docs/DEPLOYMENT.md) · [Handbook](docs/HANDBOOK.md#demo-to-try-out-image-with-model) · image: `ghcr.io/weski17/bobi-demo`.
 
 ## How it works
 
@@ -166,22 +166,22 @@ plugin: secure policy, modes, rules, trust, masking, audit. Details: [architectu
 
 537 automated tests (99 % line coverage), terminal-UI, IDE and sandbox tests, a promptfoo red team (10/10 attacks
 contained) and load tests (100 parallel sessions, 0 errors) – all against a mock model, so they run without a real
-model or network. `bun run test` · [testing guide](docs/HANDBUCH.md#16-qualität-und-tests).
+model or network. `bun run test` · [testing guide](docs/HANDBOOK.md#16-quality-and-tests).
 
 ## Documentation
 
 | | |
 |---|---|
-| [Handbuch (Deutsch)](docs/HANDBUCH.md) | Every feature with examples, configuration, operations, troubleshooting |
+| [Handbook](docs/HANDBOOK.md) | Every feature with examples, configuration, operations, troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | Components, request flow, security architecture |
 | [Decisions (ADRs)](docs/adr/README.md) | Why Bobi is built the way it is |
 | [Demos](docs/demos/) | Step-by-step walkthroughs per phase |
 | [Development](docs/DEVELOPMENT.md) · [AGENTS.md](AGENTS.md) | Setup and rules for contributors |
 | [Status](docs/STATUS.md) | Progress, findings, open points |
 | [Changelog](CHANGELOG.md) · [Releases](https://github.com/weski17/bobi/releases) | What changed in each version |
-| [Production checklist](docs/PRODUKTION.md) (German) | What is still missing before Bobi runs in daily use: pilot, real models, external pen test |
-| [Pilot guide](docs/PILOT.md) (German) | Four-week internal test with a small team: set-up, acceptance checks, weekly review, stop rules |
-| [Extensions guide](docs/ERWEITERUNGEN.md) (German) | Share skills, commands, modes and MCP servers inside a company: signing, review checklists, limits |
+| [Production checklist](docs/PRODUCTION.md) | What is still missing before Bobi runs in daily use: pilot, real models, external pen test |
+| [Pilot guide](docs/PILOT.md) | Four-week internal test with a small team: set-up, acceptance checks, weekly review, stop rules |
+| [Extensions guide](docs/EXTENSIONS.md) | Share skills, commands, modes and MCP servers inside a company: signing, review checklists, limits |
 | [Security policy](SECURITY.md) | How to report a vulnerability, what Bobi guarantees |
 
 ## Contributing

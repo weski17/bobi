@@ -1,84 +1,84 @@
-# Demo auf einem Server betreiben (Schritt für Schritt)
+# Running the demo on a server (step by step)
 
-Ziel: Kolleginnen und Kollegen öffnen **einen Link im Browser**, melden sich an und probieren Bobi aus – ohne etwas zu
-installieren oder zu konfigurieren. Das Modell steckt im Image. Das Vorgehen ist für Windows, macOS und Linux gleich,
-weil nur der Browser gebraucht wird.
+Goal: colleagues open **one link in the browser**, sign in and try Bobi – without installing or
+configuring anything. The model is inside the image. The procedure is the same for Windows, macOS and Linux,
+because only the browser is needed.
 
-Was hier beschrieben ist, passt zu `compose.demo.yaml` und `.github/workflows/deploy.yml`. Die Schritte zu Caddy und zur
-Firewall (Abschnitte 6 und 7) wurden in diesem Repository **nicht auf einem echten Server getestet** – prüfe sie beim ersten Mal.
+What is described here matches `compose.demo.yaml` and `.github/workflows/deploy.yml`. The Caddy and
+firewall steps (sections 6 and 7) have **not been tested on a real server** in this repository – check them the first time.
 
-## 1. Was du brauchst
+## 1. What you need
 
-| Was | Richtwert |
+| What | Guideline |
 |---|---|
-| Linux-Server (Ubuntu 24.04 o. Ä.), eigene IP, SSH-Zugang | 4 CPU-Kerne, 8 GB RAM, 20 GB Platz – ca. 15–30 € im Monat |
-| Domain oder Subdomain, z. B. `demo.firma.de`, die auf die Server-IP zeigt | für HTTPS |
-| GitHub-Zugriff auf dieses Repository (Einstellungen ändern) | für das automatische Ausrollen |
+| Linux server (Ubuntu 24.04 or similar), its own IP, SSH access | 4 CPU cores, 8 GB RAM, 20 GB of space – about 15–30 € per month |
+| Domain or subdomain, e.g. `demo.example.com`, pointing to the server IP | for HTTPS |
+| GitHub access to this repository (change settings) | for the automatic rollout |
 
-Ohne GPU antwortet das Modell in Sekunden bis Minuten pro Antwort; es bedient praktisch eine Person gleichzeitig gut.
-Für viele Gäste gleichzeitig braucht es einen größeren oder einen GPU-Server – das ist nicht getestet.
+Without a GPU the model takes seconds to minutes per answer; in practice it serves one person at a time well.
+Many simultaneous guests need a larger server or one with a GPU – that has not been tested.
 
-## 2. Server vorbereiten (einmalig, als root oder mit sudo)
+## 2. Prepare the server (once, as root or with sudo)
 
 ```bash
-# Docker mit Compose-Plugin (offizielle Anleitung: docs.docker.com/engine/install/ubuntu)
+# Docker with the Compose plugin (official instructions: docs.docker.com/engine/install/ubuntu)
 sudo apt-get update && sudo apt-get install -y ca-certificates curl
 curl -fsSL https://get.docker.com | sudo sh
 
-# Ein eigener Benutzer nur für das Ausrollen. Er darf Docker bedienen, sonst nichts.
+# A separate user just for the rollout. It may operate Docker, nothing else.
 sudo adduser --disabled-password --gecos "" deploy
 sudo usermod -aG docker deploy
 ```
 
-Hinweis: Wer in der Gruppe `docker` ist, hat faktisch Root-Rechte auf dem Server. Nutze den Server deshalb nur für die Demo.
+Note: whoever is in the `docker` group effectively has root rights on the server. So use the server only for the demo.
 
-## 3. SSH-Schlüssel für das Ausrollen
+## 3. SSH key for the rollout
 
-Auf deinem Rechner (nicht auf dem Server):
+On your machine (not on the server):
 
 ```bash
 ssh-keygen -t ed25519 -f deploy_key -N "" -C "bobi-deploy"
-ssh-copy-id -i deploy_key.pub deploy@<server>        # oder den Inhalt in ~deploy/.ssh/authorized_keys eintragen
-ssh-keyscan -t ed25519 <server> > known_hosts        # Fingerabdruck des Servers; prüfe ihn einmal gegen den echten
+ssh-copy-id -i deploy_key.pub deploy@<server>        # or add the content to ~deploy/.ssh/authorized_keys
+ssh-keyscan -t ed25519 <server> > known_hosts        # the server's fingerprint; check it once against the real one
 ```
 
-## 4. Passwort auf dem Server hinterlegen
+## 4. Store the password on the server
 
-Das Passwort steht **nur** auf dem Server, nie in GitHub oder im Repository:
+The password is **only** on the server, never in GitHub or the repository:
 
 ```bash
 ssh deploy@<server>
 mkdir -p ~/bobi-demo && cd ~/bobi-demo
 umask 077
-printf 'DEMO_PASSWORD=%s\n' "$(openssl rand -base64 18)" > .env      # mindestens 12 Zeichen
-cat .env                                                             # notieren – das gibst du den Gästen (Benutzer: demo)
+printf 'DEMO_PASSWORD=%s\n' "$(openssl rand -base64 18)" > .env      # at least 12 characters
+cat .env                                                             # write it down – you give it to the guests (user: demo)
 ```
 
-Bleibt `DEMO_BIND` ungesetzt, hört die Demo nur auf `127.0.0.1` (richtig, wenn Caddy davor steht, Abschnitt 6).
+If `DEMO_BIND` stays unset, the demo listens only on `127.0.0.1` (correct when Caddy is in front of it, section 6).
 
-## 5. GitHub einrichten
+## 5. Set up GitHub
 
 Repository → Settings → Secrets and variables → Actions:
 
-| Typ | Name | Wert |
+| Type | Name | Value |
 |---|---|---|
-| Variable | `DEPLOY_HOST` | Servername oder IP |
+| Variable | `DEPLOY_HOST` | server name or IP |
 | Variable | `DEPLOY_USER` | `deploy` |
-| Secret | `DEPLOY_SSH_KEY` | Inhalt der Datei `deploy_key` (privater Schlüssel) |
-| Secret | `DEPLOY_KNOWN_HOSTS` | Inhalt der Datei `known_hosts` |
+| Secret | `DEPLOY_SSH_KEY` | content of the file `deploy_key` (private key) |
+| Secret | `DEPLOY_KNOWN_HOSTS` | content of the file `known_hosts` |
 
-Danach die lokalen Dateien `deploy_key` und `known_hosts` löschen oder sicher ablegen.
+Afterwards delete the local files `deploy_key` and `known_hosts` or store them securely.
 
-Ausrollen: bei jedem Merge auf `main` baut und testet GitHub das Image und rollt es dann automatisch aus. Zum ersten Mal von
-Hand: Actions → **deploy** → *Run workflow*. Der Lauf kopiert `compose.demo.yaml`, meldet den Server für diesen Lauf bei ghcr.io
-an, lädt das Image (mehrere GB, dauert beim ersten Mal), startet es und wartet, bis es „healthy“ meldet.
+Rollout: on every merge to `main`, GitHub builds and tests the image and then rolls it out automatically. The first time by
+hand: Actions → **deploy** → *Run workflow*. The run copies `compose.demo.yaml`, signs the server in to ghcr.io for this
+run, downloads the image (several GB, takes a while the first time), starts it and waits until it reports “healthy”.
 
-## 6. HTTPS mit Caddy (Passwort und Eingaben dürfen nicht unverschlüsselt durchs Netz)
+## 6. HTTPS with Caddy (password and input must not cross the network unencrypted)
 
-Auf dem Server (als sudo-Benutzer), nach der Anleitung von caddyserver.com installieren, dann `/etc/caddy/Caddyfile`:
+On the server (as a sudo user), install following the instructions at caddyserver.com, then `/etc/caddy/Caddyfile`:
 
 ```
-demo.firma.de {
+demo.example.com {
 	reverse_proxy 127.0.0.1:7681
 }
 ```
@@ -87,152 +87,151 @@ demo.firma.de {
 sudo systemctl reload caddy
 ```
 
-Der Web-Chat (Port 7682) bekommt eine eigene Adresse, z. B. `chat.firma.de` – ebenfalls auf die Server-IP zeigen lassen:
+The web chat (port 7682) gets its own address, e.g. `chat.example.com` – also point it at the server IP:
 
 ```
-chat.firma.de {
+chat.example.com {
 	reverse_proxy 127.0.0.1:7682
 }
 ```
 
-Caddy holt das Zertifikat selbst (Let's Encrypt) und leitet WebSockets automatisch durch. Das Web-Terminal prüft, dass
-die Anfrage von derselben Adresse kommt (`ttyd -O`); Caddy gibt den Host-Header unverändert weiter, daher geht das.
+Caddy obtains the certificate itself (Let's Encrypt) and passes WebSockets through automatically. The web terminal checks that
+the request comes from the same address (`ttyd -O`); Caddy passes the Host header on unchanged, so this works.
 
 ## 7. Firewall
 
-Nur SSH und HTTPS nach außen. Die Demo-Ports 7681 und 7682 bleiben zu (die Demo hört ohnehin nur lokal):
+Only SSH and HTTPS to the outside. The demo ports 7681 and 7682 stay closed (the demo only listens locally anyway):
 
 ```bash
 sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
 ```
 
-Achtung: Docker umgeht `ufw` für veröffentlichte Ports. Deshalb bindet `compose.demo.yaml` an `127.0.0.1` – lass
-`DEMO_BIND=0.0.0.0` weg, solange Caddy davor steht.
+Caution: Docker bypasses `ufw` for published ports. That is why `compose.demo.yaml` binds to `127.0.0.1` – leave
+out `DEMO_BIND=0.0.0.0` as long as Caddy is in front of it.
 
-## 8. Prüfen
+## 8. Check
 
-1. `https://demo.firma.de` öffnen → Anmeldefenster; Benutzer `demo`, Passwort aus `.env`.
-2. Menü erscheint → „Bobi starten“. Die erste Modellantwort braucht einen Moment (Modell wird geladen).
-   Der Web-Chat unter `https://chat.firma.de` (gleiche Anmeldung) zeigt oben die Modi und nimmt Fragen entgegen.
-3. Auf dem Server: `docker compose -f ~/bobi-demo/compose.demo.yaml ps` zeigt `healthy`.
+1. Open `https://demo.example.com` → sign-in window; user `demo`, password from `.env`.
+2. The menu appears → “Bobi starten” (start Bobi; the terminal menu is in German). The first model answer takes a moment (the model is being loaded).
+   The web chat at `https://chat.example.com` (same sign-in) shows the modes at the top and accepts questions.
+3. On the server: `docker compose -f ~/bobi-demo/compose.demo.yaml ps` shows `healthy`.
 
-## 9. Betrieb
+## 9. Operations
 
 ```bash
 cd ~/bobi-demo
-docker compose -f compose.demo.yaml logs --tail 100       # Protokoll
-docker compose -f compose.demo.yaml restart                # neu starten
-docker compose -f compose.demo.yaml down -v                # stoppen und die Gast-Daten (Volumes) löschen
+docker compose -f compose.demo.yaml logs --tail 100       # log
+docker compose -f compose.demo.yaml restart                # restart
+docker compose -f compose.demo.yaml down -v                # stop and delete the guest data (volumes)
 ```
 
-- **Passwort ändern:** `.env` bearbeiten, dann `docker compose -f compose.demo.yaml up -d`.
-- **Zurückrollen:** Actions → deploy ist nur für `latest`/den Stand von `main`. Für einen älteren Stand auf dem Server
-  `BOBI_DEMO_IMAGE=ghcr.io/<owner>/bobi-demo:sha-<commit>` vor `docker compose up -d` setzen (die Tags `sha-…` bleiben erhalten).
-- **Gäste sehen nur ein Beispielprojekt** in einem Container ohne Internet; ihre Daten liegen in Docker-Volumes und bleiben
-  bis `down -v` bestehen. Es gibt ein gemeinsames Passwort, keine Einzelkonten – ändere es, wenn jemand die Demo verlässt.
+- **Change the password:** edit `.env`, then `docker compose -f compose.demo.yaml up -d`.
+- **Roll back:** Actions → deploy is only for `latest`/the state of `main`. For an older state, set
+  `BOBI_DEMO_IMAGE=ghcr.io/<owner>/bobi-demo:sha-<commit>` on the server before `docker compose up -d` (the `sha-…` tags are kept).
+- **Guests see only a sample project** in a container without internet; their data is in Docker volumes and stays
+  until `down -v`. There is one shared password, no individual accounts – change it when someone leaves the demo.
 
-## 10. Wenn etwas nicht klappt
+## 10. When something does not work
 
-| Symptom | Ursache / Lösung |
+| Symptom | Cause / solution |
 |---|---|
-| Deploy-Lauf zeigt „Deploy skipped“ | Eine der vier Einstellungen aus Abschnitt 5 fehlt. |
-| `Missing …/.env` | Abschnitt 4 nicht gemacht oder falsches Verzeichnis (`DEPLOY_PATH`). |
-| `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` passt nicht zum Server (z. B. neuer Server). Neu mit `ssh-keyscan` erzeugen. |
-| Pull schlägt mit „denied“ fehl | Das Image ist privat; der Lauf meldet mit dem GitHub-Token an. Prüfe, ob das Paket dem Repository zugeordnet ist und Actions Zugriff hat. |
-| Container wird nicht „healthy“ | `logs --tail 100`. Meist zu wenig RAM (mindestens 8 GB) oder zu wenige Kerne. |
-| Anmeldefenster kommt immer wieder | Falsches Passwort oder `.env` nach dem Start geändert, ohne `up -d`. |
-| Terminal bleibt leer / „origin“-Fehler | Reverse Proxy ändert den Host-Header. Bei Caddy Standard lassen. |
-| Web-IDE leer | Die Web-IDE ist experimentell und standardmäßig nicht im Image (ADR-0021). Nimm den Web-Chat (Port 7682). |
-| Web-Chat zeigt „Login required“ oder nichts | Dieselben Zugangsdaten wie beim Terminal (Benutzer `demo`). Adresse mit `https://` und ohne Zugangsdaten in der URL öffnen. |
+| The deploy run shows “Deploy skipped” | One of the four settings from section 5 is missing. |
+| `Missing …/.env` | Section 4 not done or wrong directory (`DEPLOY_PATH`). |
+| `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` does not match the server (e.g. a new server). Generate it again with `ssh-keyscan`. |
+| Pull fails with “denied” | The image is private; the run signs in with the GitHub token. Check that the package is linked to the repository and that Actions has access. |
+| Container does not become “healthy” | `logs --tail 100`. Usually too little RAM (at least 8 GB) or too few cores. |
+| The sign-in window keeps coming back | Wrong password, or `.env` changed after the start without `up -d`. |
+| Terminal stays empty / “origin” error | The reverse proxy changes the Host header. With Caddy keep the default. |
+| Web IDE empty | The web IDE is experimental and not in the image by default (ADR-0021). Use the web chat (port 7682). |
+| Web chat shows “Login required” or nothing | The same credentials as for the terminal (user `demo`). Open the address with `https://` and without credentials in the URL. |
 
-## Ohne Server: Demo auf dem eigenen Mac mit Tunnel (kostenlos, für wenige Tester)
+## Without a server: demo on your own Mac with a tunnel (free, for a few testers)
 
-Wenn du keinen Server mieten willst: Die Demo läuft auf deinem Rechner, ein **Tunnel** macht den Web-Chat für die
-Tester erreichbar. Passt für **wenige Tester zu abgesprochenen Zeiten**. Dein Rechner muss währenddessen an und wach
-sein, und die Antworten sind so langsam wie auf einem Server ohne GPU (1 bis 3 Minuten pro Antwort, eine Anfrage
-gleichzeitig). Die Schritte 1 bis 4 wurden auf einem Mac mit Apple-Prozessor (10 Kerne, 16 GB, Colima mit 6 Kernen
-und 10 GB) ausprobiert: Bauen (rund 20 bis 30 Minuten, hauptsächlich das Laden von Ollama und Modell), Start, Passwortschutz
-(401 ohne und mit falschem Passwort), Seite, gesperrte Aufrufe (404) und eine echte Modellantwort (Aufgabe 1 der
-Testanleitung: 85 Sekunden). Der **Tunnel (Schritt 5) wurde in diesem Repository nicht getestet** – prüfe ihn beim
-ersten Mal selbst.
+If you do not want to rent a server: the demo runs on your machine, a **tunnel** makes the web chat reachable for the
+testers. Suitable for **a few testers at agreed times**. Your machine must be on and awake while they test,
+and the answers are as slow as on a server without a GPU (1 to 3 minutes per answer, one request
+at a time). Steps 1 to 4 were tried on a Mac with an Apple processor (10 cores, 16 GB, Colima with 6 cores
+and 10 GB): build (around 20 to 30 minutes, mainly downloading Ollama and the model), start, password protection
+(401 without and with a wrong password), page, blocked calls (404) and a real model answer (task 1 of the
+tester guide: 85 seconds). The **tunnel (step 5) has not been tested in this repository** – check it yourself the
+first time.
 
-**Was du brauchst:** Docker (Docker Desktop oder Colima, mit mindestens 10 GB für die Docker-VM), 16 GB RAM am Rechner,
-ca. 20 GB freien Platz.
+**What you need:** Docker (Docker Desktop or Colima, with at least 10 GB for the Docker VM), 16 GB RAM in the machine,
+about 20 GB of free space.
 
-**1. Passwort anlegen** (einmalig; die Datei liegt außerhalb des Repositorys und nur du kannst sie lesen):
+**1. Create a password** (once; the file is outside the repository and only you can read it):
 
 ```bash
 umask 077
 printf 'DEMO_PASSWORD=%s\nBOBI_DEMO_IMAGE=bobi-demo:local\n' "$(openssl rand -base64 18)" > ~/.bobi-demo.env
 ```
 
-**2. Image bauen** (im Repository-Ordner; einmalig, dauert eine Weile und lädt das Modell, ca. 2,5 GB):
+**2. Build the image** (in the repository folder; once, takes a while and downloads the model, about 2.5 GB):
 
 ```bash
 git submodule update --init --depth 1
 docker compose --env-file ~/.bobi-demo.env -f compose.demo.yaml build demo
 ```
 
-Statt zu bauen kannst du auch das fertige Image ziehen (`ghcr.io/weski17/bobi-demo`); es ist privat, dafür brauchst du
-bei `docker login ghcr.io` einen Token mit Leserecht auf Pakete. Das veröffentlichte `latest` ist aber nicht immer der
-neueste Stand: prüfe, ob der Web-Chat (Port 7682) darin ist.
+Instead of building you can also pull the prebuilt image (`ghcr.io/weski17/bobi-demo`); it is private, so for
+`docker login ghcr.io` you need a token with read permission for packages. The published `latest` is not always the
+newest state, though: check whether the web chat (port 7682) is in it.
 
-**3. Starten** (nur auf deinem Rechner erreichbar, `127.0.0.1`):
+**3. Start** (reachable only on your machine, `127.0.0.1`):
 
 ```bash
 docker compose --env-file ~/.bobi-demo.env -f compose.demo.yaml up -d
 ```
 
-**4. Lokal prüfen**, bevor du irgendetwas freigibst:
+**4. Check locally** before you release anything:
 
 ```bash
-# ohne Passwort muss es abgelehnt werden (401); die erste Antwort kommt erst, wenn das Modell geladen ist
+# without a password it must be rejected (401); the first answer only comes once the model is loaded
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7682/
 ```
 
-Dann im Browser `http://127.0.0.1:7682` öffnen (Benutzer `demo`, Passwort aus `~/.bobi-demo.env`) und selbst die
-[Testaufgaben](demos/tester-anleitung.md) durchspielen.
+Then open `http://127.0.0.1:7682` in the browser (user `demo`, password from `~/.bobi-demo.env`) and work through the
+[test tasks](demos/tester-guide.md) yourself.
 
-**5. Tunnel** – nur den **Web-Chat (Port 7682)** freigeben, **nicht** das Web-Terminal (Port 7681): Das Terminal gibt
-eine Shell im Container und gehört nicht ins Internet. Mit Cloudflare Tunnel (`brew install cloudflared`) geht es ohne
-eigene Domain:
+**5. Tunnel** – release only the **web chat (port 7682)**, **not** the web terminal (port 7681): the terminal gives
+a shell in the container and does not belong on the internet. With Cloudflare Tunnel (`brew install cloudflared`) it works without
+your own domain:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:7682
 ```
 
-Das Programm gibt eine Adresse wie `https://<zufallsname>.trycloudflare.com` aus. Diese Adresse (HTTPS) plus das Passwort
-schickst du den Testern. Sie ändert sich bei jedem Start. Solange der Tunnel läuft, ist dein Chat im Internet erreichbar,
-geschützt nur durch das Passwort (und die Vorkehrungen des Gates: nur die Chat-Aufrufe, Herkunftsprüfung, strenge
-Sicherheits-Header).
+The program prints an address such as `https://<random-name>.trycloudflare.com`. Send this address (HTTPS) plus the password
+to the testers. It changes on every start. While the tunnel is running, your chat is reachable on the internet,
+protected only by the password (and the gate's precautions: only the chat calls, origin check, strict
+security headers).
 
-**6. Rechner wach halten** (in einem eigenen Terminal, solange getestet wird):
+**6. Keep the machine awake** (in a separate terminal, as long as testing goes on):
 
 ```bash
 caffeinate -dims
 ```
 
-**7. Danach alles abschalten:**
+**7. Switch everything off afterwards:**
 
 ```bash
-# Tunnel: im Terminal Ctrl-C drücken
+# tunnel: press Ctrl-C in its terminal
 docker compose --env-file ~/.bobi-demo.env -f compose.demo.yaml down
 ```
 
-Für den nächsten Testtermin ein **neues Passwort** erzeugen (Schritt 1, Datei vorher löschen). Willst du die Chats und
-Änderungen der Tester loswerden: `docker compose … down -v`.
+Generate a **new password** for the next test session (step 1, delete the file first). If you want to get rid of the testers' chats and
+changes: `docker compose … down -v`.
 
-**Sicherheit:** Die Tester sind **nicht voneinander getrennt**. Wer das Passwort hat, sieht die Sitzungen und
-Arbeitsordner der anderen und kann im Container Befehle ausführen (siehe `SECURITY.md`). Lade nur Leute ein, denen sie
-untereinander vertrauen, und nutze **keinen echten Code und keine echten Zugangsdaten** in der Demo. Beim Start räumt die
-Demo globale Regeln, Modi, Skills, Befehle und Vertrauensentscheidungen aus ihrem Volume. Danach den Tunnel
-abschalten (Schritt 7).
+**Security:** the testers are **not separated from each other**. Whoever has the password sees the sessions and
+working folders of the others and can run commands in the container (see `SECURITY.md`). Invite only people who
+trust each other, and use **no real code and no real credentials** in the demo. On start the
+demo removes global rules, modes, skills, commands and trust decisions from its volume. Afterwards switch off the
+tunnel (step 7).
 
-**Grenzen:** Mehr als zwei, drei Tester gleichzeitig sind zu viel (eine Anfrage gleichzeitig). Alle Tester teilen einen
-Arbeitsordner. Fällt dein Rechner in den Ruhezustand oder die Verbindung weg, sind die Tester getrennt. Es gibt keine
-Verfügbarkeitszusage. Für einen dauerhaften Betrieb nimm die Schritte oben mit einem Server.
+**Limits:** more than two or three testers at the same time are too many (one request at a time). All testers share one
+working folder. If your machine goes to sleep or the connection drops, the testers are disconnected. There is no
+availability commitment. For permanent operation, follow the steps above with a server.
 
-## Testerinnen und Tester einladen
+## Inviting testers
 
-Wenn die Demo läuft: schicke den Gästen die Adresse (Web-Chat, Port 7682 bzw. `https://chat.firma.de`) und das Passwort einzeln, nicht im Team-Chat. Dazu die [Testanleitung](demos/tester-anleitung.md) und den [Rückmeldebogen](demos/tester-feedback.md). Alle Gäste teilen einen Arbeitsordner; sprecht Zeiten ab.
-
+Once the demo is running: send the guests the address (web chat, port 7682 or `https://chat.example.com`) and the password individually, not in the team chat. Add the [tester guide](demos/tester-guide.md) and the [feedback form](demos/tester-feedback.md). All guests share one working folder; agree on times.

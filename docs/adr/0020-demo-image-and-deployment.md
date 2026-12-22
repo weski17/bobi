@@ -6,7 +6,7 @@
 ## Context
 
 Colleagues should be able to try every Bobi feature without installing anything or having a model gateway. Bobi
-itself is only the tool (CLAUDE.md: "Bobi baut keine Modell-Infrastruktur"), so the demo is a **separate image**; the
+itself is only the tool (CLAUDE.md: "Bobi does not build model infrastructure"), so the demo is a **separate image**; the
 product image stays small and model-free.
 
 ## Decisions

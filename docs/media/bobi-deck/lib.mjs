@@ -86,8 +86,8 @@ function addElement(pres, slide, e) {
 export async function writePptx(PptxGenJS, file, assets) {
   const pres = new PptxGenJS()
   pres.layout = "LAYOUT_WIDE"
-  pres.title = "Bobi – Dein KI-Entwicklungspartner im eigenen Netz"
-  pres.subject = "Vorstellung von Bobi"
+  pres.title = "Bobi – your AI development partner inside your own network"
+  pres.subject = "Introducing Bobi"
   pres.author = "Bobi"
   // The backgrounds are slide layouts (one picture each), not copied into every slide.
   const layouts = { content: "BOBI_CONTENT", title: "BOBI_TITLE" }

@@ -1,6 +1,6 @@
 # Status
 
-**Phase 8 done – all requirements 1–20 of CLAUDE.md implemented, plus provable AI work (phase 8).** · `main` · user handbook: [HANDBUCH.md](HANDBUCH.md)
+**Phase 8 done – all requirements 1–20 of CLAUDE.md implemented, plus provable AI work (phase 8).** · `main` · user handbook: [HANDBOOK.md](HANDBOOK.md)
 
 ## Phase 8 (2026-11-03): provable AI work
 
@@ -63,7 +63,7 @@
 |---|---|---|
 | Feature tour video (3:37, 24 chapters, subtitles, narration) and 30 s intro | ✅ | `docs/media/` |
 | Narration with a freely licensed voice (Piper, Thorsten: model MIT, data CC0) instead of the macOS voice | ✅ | `docs/media/bobi-tour/make.ts` |
-| German user handbook | ✅ | `docs/HANDBUCH.md` |
+| User handbook | ✅ | `docs/HANDBOOK.md` |
 | README as product page, architecture updated to the built system, `AGENTS.md` for the repository | ✅ | `README.md`, `docs/ARCHITECTURE.md`, `AGENTS.md` |
 | Full check: typecheck, 397 tests, e2e, IDE, sandbox, red team, Semgrep, load, CLI walkthrough | ✅ | 2026-10-20 |
 | Docker Compose setup (server, egress allowlist, gateway, demo model), `.bobiignore` masks, e2e test | ✅ | `compose.yaml`, `sandbox/`, ADR-0019 |

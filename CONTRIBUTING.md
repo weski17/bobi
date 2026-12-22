@@ -46,7 +46,7 @@ There is no build step: Bun runs TypeScript directly.
 5. **Decisions** that change the architecture get an Architecture Decision Record in [`docs/adr/`](docs/adr/)
    (copy `0000-template.md`).
 6. **Document** user-visible changes in [`CHANGELOG.md`](CHANGELOG.md) (section *Unreleased*) and, where it helps,
-   in the [handbook](docs/HANDBUCH.md).
+   in the [handbook](docs/HANDBOOK.md).
 
 ## Check before you push
 
