@@ -6,6 +6,8 @@ phases 1–8 (see [`docs/STATUS.md`](docs/STATUS.md) and the [demo guides](docs/
 
 ## [Unreleased]
 
+**Videos:** the feature tour and the 30 s intro are in English (on-screen text, narration and subtitles); the narration voice is now Piper `en_US-ljspeech-medium` (public-domain dataset) and speaks slightly faster. Both videos have the light cream, olive and brass design of the README images (fonts Cormorant Garamond and DM Sans, SIL OFL) and show the README's figures: 537 tests, 10/10 red-team attacks contained.
+
 **CI:** Ollama in the demo image is v0.40.25 (Go 1.26.12, `golang.org/x/net` 0.64.0), which removes the Go findings of the Ollama binary; its entries are gone from `.trivyignore.yaml`.
 
 Security fixes from the review of 2026-12-05 (proxy, addresses and approval rules).

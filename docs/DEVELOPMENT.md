@@ -74,8 +74,8 @@ Both videos are rendered frame by frame from HTML with Playwright's Chromium and
 
 ```bash
 bun docs/media/bobi-intro/record.ts                    # 30 s intro (WebM, no audio)
-# Feature tour with narration (Piper + Thorsten voice; see the header of make.ts for the download):
-PIPER_BIN=<venv>/bin/piper PIPER_MODEL=<dir>/de_DE-thorsten-high.onnx ESPEAK_DATA_PATH=<espeak-ng-data> \
+# Feature tour with narration (Piper + LJ Speech voice `en_US-ljspeech-medium`; see the header of make.ts):
+PIPER_BIN=<venv>/bin/piper PIPER_MODEL=<dir>/en_US-ljspeech-medium.onnx ESPEAK_DATA_PATH=<espeak-ng-data> \
   bun docs/media/bobi-tour/make.ts                     # → bobi-tour.mp4, .m4a, .srt, .vtt
 bun docs/media/bobi-tour/make.ts --stills              # one PNG per scene for review
 ```

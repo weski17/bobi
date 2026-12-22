@@ -1,201 +1,208 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bobi Intro</title>
 <style>
+  @font-face { font-family: "Cormorant Garamond"; src: url("../fonts/cormorant-garamond.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Cormorant Garamond"; src: url("../fonts/cormorant-garamond-italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-bold.ttf") format("truetype"); font-weight: 700; }
   :root {
-    --bg: #0a0f1e; --bg2: #111a33; --panel: #151f3d; --line: #263359;
-    --text: #eef2ff; --muted: #9aa7c7; --accent: #5eead4; --accent2: #a78bfa; --warn: #fbbf24; --red: #f87171; --green: #4ade80;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --cream: #f4efe2; --card: #fbf9f1; --line: #cfcdbb; --ink: #29352a; --muted: #56624f; --olive: #6c7a59;
+    --brass: #b6953f; --brass-text: #967728; --brass-ink: #82651c; --brick: #9a4530;
+    --win: #26352a; --win-bar: #2e4033; --win-line: #43563f; --win-text: #f1ecd9; --win-muted: #a3ae98; --sage: #b9d08d; --gold: #e6c474;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: var(--cream); overflow: hidden; }
   #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
   #stage {
     position: relative; width: 1920px; height: 1080px; overflow: hidden; transform-origin: center;
-    background: radial-gradient(1200px 700px at 75% 20%, #1b2550 0%, transparent 60%), radial-gradient(900px 600px at 10% 90%, #12304a 0%, transparent 60%), var(--bg);
-    font-family: var(--sans); color: var(--text);
+    background: radial-gradient(1100px 620px at 100% 0%, #e8dfc4 0%, transparent 62%), radial-gradient(1000px 640px at 0% 100%, #dcdac9 0%, transparent 62%), linear-gradient(135deg, #f8f6ec 0%, #f4efe2 55%, #f1ead9 100%);
+    font-family: var(--sans); color: var(--ink); font-synthesis: none;
   }
-  .grid { position: absolute; inset: 0; opacity: .18;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 80px 80px; }
   .scene { position: absolute; inset: 0; }
   [data-t] { opacity: 0; will-change: transform, opacity; }
   .center { position: absolute; left: 0; right: 0; text-align: center; }
-  .h1 { font-size: 64px; font-weight: 800; letter-spacing: -1.5px; }
-  .h2 { font-size: 30px; color: var(--muted); font-weight: 500; }
-  .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .box { position: absolute; background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .h1 { font-family: var(--serif); font-size: 92px; line-height: 1.08; font-weight: 400; letter-spacing: -2px; }
+  .h1 .grad { font-style: italic; }
+  .h2 { font-size: 30px; color: var(--muted); }
+  .grad { color: var(--brass-text); }
+  .hero { font-family: var(--serif); font-weight: 400; letter-spacing: -3px; line-height: 1; }
+  .box { position: absolute; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 22px 55px rgba(41,60,45,.12); }
   .label { font-size: 22px; color: var(--muted); }
   .title { font-size: 30px; font-weight: 700; }
-  .chip { display: inline-block; padding: 12px 24px; border-radius: 999px; font-size: 26px; font-weight: 600; border: 1.5px solid var(--line); background: #0f1832; margin: 0 8px; }
+  .chip { display: inline-block; padding: 12px 24px; border-radius: 999px; font-size: 26px; border: 1.5px solid var(--olive); background: var(--card); margin: 0 8px; }
   .mono { font-family: var(--mono); }
-  .win { position: absolute; background: #0d1530; border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.5); }
-  .bar { height: 46px; background: #121c3a; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-bottom: 1px solid var(--line); font-size: 18px; color: var(--muted); }
-  .dot { width: 13px; height: 13px; border-radius: 50%; background: #39466f; }
-  .code { font-family: var(--mono); font-size: 22px; line-height: 1.65; padding: 22px 26px; white-space: pre; }
-  .tile { position: absolute; width: 520px; height: 190px; border-radius: 24px; background: var(--panel); border: 1.5px solid var(--line); padding: 30px 34px; box-sizing: border-box; }
+  .win { position: absolute; background: var(--win); color: var(--win-text); border: 1.5px solid #31443a; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px rgba(41,60,45,.24); }
+  .bar { height: 46px; background: var(--win-bar); display: flex; align-items: center; gap: 10px; padding: 0 18px; border-bottom: 1px solid var(--win-line); font-size: 18px; color: #c3ccb8; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; background: #62755a; }
+  .code { font-family: var(--mono); font-size: 22px; line-height: 1.65; padding: 22px 26px; white-space: pre; color: var(--win-text); }
+  .k { color: var(--sage); } .p { color: var(--sage); } .c { color: var(--win-muted); }
+  .tile { position: absolute; width: 520px; height: 190px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 22px 55px rgba(41,60,45,.1); padding: 30px 34px; box-sizing: border-box; }
   .tile b { display: block; font-size: 32px; margin: 14px 0 8px; }
   .tile span { font-size: 22px; color: var(--muted); }
-  .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #0a0f1e; }
+  .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; font-weight: 700; color: #fbf9f1; }
   .stat { position: absolute; width: 520px; text-align: center; }
-  .stat .n { font-size: 120px; font-weight: 800; letter-spacing: -3px; }
+  .stat .n { font-size: 120px; font-weight: 700; letter-spacing: -3px; color: var(--olive); }
   .stat .d { font-size: 28px; color: var(--muted); }
   svg text { font-family: var(--sans); }
 </style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
-  <div class="grid"></div>
-
   <!-- 1 · Logo (0–3.4 s) -->
   <div class="scene" data-t="0,3.4" data-fx="fade">
-    <svg data-t="0.2,3.4" data-fx="scale" style="position:absolute;left:810px;top:250px" width="300" height="300" viewBox="0 0 300 300">
-      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
-      <rect x="20" y="20" width="260" height="260" rx="70" fill="url(#g1)"/>
-      <path d="M95 75 v150 M95 150 c0-38 30-55 58-55 c35 0 60 25 60 62 c0 38-25 63-60 63 c-28 0-58-17-58-55" stroke="#0a0f1e" stroke-width="26" fill="none" stroke-linecap="round"/>
-      <circle cx="213" cy="88" r="15" fill="#0a0f1e"/>
-    </svg>
-    <div class="center" data-t="0.9,3.4" data-fx="up" style="top:590px;font-size:150px;font-weight:800;letter-spacing:-5px">Bobi</div>
-    <div class="center h2" data-t="1.6,3.4" data-fx="up" style="top:790px;font-size:40px">Dein KI-Entwicklungspartner. <span class="grad" style="font-weight:700">Komplett on-premise.</span></div>
+    <svg data-t="0.2,3.4" data-fx="scale" style="position:absolute;left:810px;top:240px;filter:drop-shadow(0 26px 38px rgba(41,60,45,.28))" width="300" height="300" viewBox="64 64 896 896">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c5442"/><stop offset="1" stop-color="#23332a"/></linearGradient></defs>
+    <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#g1)"/>
+    <circle cx="512" cy="560" r="230" fill="none" stroke="#f6f3e9" stroke-width="96"/>
+    <rect x="282" y="200" width="96" height="590" rx="48" fill="#f6f3e9"/>
+    <circle cx="742" cy="270" r="62" fill="#b6953f"/>
+  </svg>
+    <div class="center hero" data-t="0.9,3.4" data-fx="up" style="top:572px;font-size:200px">Bobi</div>
+    <div class="center h2" data-t="1.6,3.4" data-fx="up" style="top:790px;font-size:40px">Your AI development partner. <span class="grad" style="font-weight:700">Entirely on-premise.</span></div>
+    <div data-t="1.8,3.4" data-fx="fade" style="position:absolute;left:916px;top:868px;width:88px;height:4px;border-radius:2px;background:var(--brass)"></div>
   </div>
 
   <!-- 2 · On-prem (3.4–8 s) -->
   <div class="scene" data-t="3.4,8" data-fx="fade">
-    <div class="center h1" data-t="3.5,8" data-fx="up" style="top:90px">Code und Daten <span class="grad">bleiben im Firmennetz</span></div>
-    <div class="box" data-t="3.8,8" data-fx="fade" style="left:150px;top:260px;width:1260px;height:620px;background:transparent;border:2.5px dashed #3b4a7a;box-shadow:none"></div>
-    <div class="label" data-t="3.9,8" data-fx="fade" style="position:absolute;left:180px;top:228px;background:var(--bg);padding:0 14px;font-size:24px">Firmennetz</div>
+    <div class="center h1" data-t="3.5,8" data-fx="up" style="top:90px">Code and data <span class="grad">stay in your network</span></div>
+    <div class="box" data-t="3.8,8" data-fx="fade" style="left:150px;top:260px;width:1260px;height:620px;background:transparent;border:2.5px dashed #8d9876;box-shadow:none"></div>
+    <div class="label" data-t="3.9,8" data-fx="fade" style="position:absolute;left:180px;top:242px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:2px 18px;font-size:24px">Company network</div>
     <div class="box" data-t="4.1,8" data-fx="up" style="left:210px;top:420px;width:300px;height:250px;padding:34px;box-sizing:border-box">
-      <div class="title">Entwickler</div><div class="label" style="margin-top:14px">Bobi IDE<br>Bobi Shell</div>
+      <div class="title">Developer</div><div class="label" style="margin-top:14px">Bobi IDE<br>Bobi Shell</div>
     </div>
-    <div class="box" data-t="4.6,8" data-fx="up" style="left:640px;top:390px;width:330px;height:310px;padding:34px;box-sizing:border-box;border-color:#5eead4">
-      <div class="title grad">Bobi-Server</div><div class="label" style="margin-top:14px">Agenten in der Sandbox<br>Netz nur per Allowlist<br>Audit für jede Aktion</div>
+    <div class="box" data-t="4.6,8" data-fx="up" style="left:640px;top:390px;width:330px;height:310px;padding:34px;box-sizing:border-box;border-color:var(--brass);border-width:2px">
+      <div class="title grad">Bobi server</div><div class="label" style="margin-top:14px">Agents in the sandbox<br>Network allowlist only<br>Audit of every action</div>
     </div>
     <div class="box" data-t="5.1,8" data-fx="up" style="left:1090px;top:420px;width:280px;height:250px;padding:34px;box-sizing:border-box">
-      <div class="title">Eigenes Modell</div><div class="label" style="margin-top:14px">LiteLLM<br>vLLM · Ollama</div>
+      <div class="title">Your own model</div><div class="label" style="margin-top:14px">LiteLLM<br>vLLM · Ollama</div>
     </div>
     <svg style="position:absolute;left:0;top:0" width="1920" height="1080">
-      <path data-t="4.5,8" data-fx="draw" d="M512 545 H636" stroke="#5eead4" stroke-width="5" fill="none"/>
-      <path data-t="5.0,8" data-fx="draw" d="M974 545 H1086" stroke="#5eead4" stroke-width="5" fill="none"/>
+      <path data-t="4.5,8" data-fx="draw" d="M512 545 H636" stroke="#b6953f" stroke-width="5" fill="none"/>
+      <path data-t="5.0,8" data-fx="draw" d="M974 545 H1086" stroke="#b6953f" stroke-width="5" fill="none"/>
     </svg>
     <div data-t="5.8,8" data-fx="scale" style="position:absolute;left:1500px;top:440px;width:300px;text-align:center">
-      <svg width="220" height="150" viewBox="0 0 220 150"><path d="M55 120 h110 a40 40 0 0 0 0-80 a55 55 0 0 0-105-5 a42 42 0 0 0-5 85z" fill="#1d2747" stroke="#3b4a7a" stroke-width="4"/><path d="M40 20 L180 140 M180 20 L40 140" stroke="#f87171" stroke-width="12" stroke-linecap="round"/></svg>
-      <div class="label" style="font-size:26px;color:#f87171;font-weight:600">Keine Cloud</div>
+      <svg width="220" height="150" viewBox="0 0 220 150"><path d="M55 120 h110 a40 40 0 0 0 0-80 a55 55 0 0 0-105-5 a42 42 0 0 0-5 85z" fill="#ebe6d5" stroke="#6c7a59" stroke-width="4"/><path d="M40 20 L180 140 M180 20 L40 140" stroke="#9a4530" stroke-width="12" stroke-linecap="round"/></svg>
+      <div class="label" style="font-size:26px;color:var(--brick);font-weight:700">No cloud</div>
     </div>
   </div>
 
   <!-- 3 · Two surfaces, one core (8–12.5 s) -->
   <div class="scene" data-t="8,12.5" data-fx="fade">
-    <div class="center h1" data-t="8.1,12.5" data-fx="up" style="top:80px">Zwei Oberflächen. <span class="grad">Ein Kern.</span></div>
+    <div class="center h1" data-t="8.1,12.5" data-fx="up" style="top:80px">Two surfaces. <span class="grad">One core.</span></div>
     <div class="win" data-t="8.4,12.5" data-fx="left" style="left:120px;top:220px;width:980px;height:560px">
       <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; Bobi IDE — payments</div>
       <div style="display:flex;height:514px">
-        <div class="code" style="flex:1;color:#c7d2fe"><span style="color:#94a3b8">// app.ts</span>
+        <div class="code" style="flex:1"><span class="c">// app.ts</span>
 export function total(items) {
-<span style="background:rgba(248,113,113,.18);color:#fca5a5">-  return items.reduce((s, i) =&gt; s + i)</span>
-<span style="background:rgba(74,222,128,.15);color:#86efac">+  return items.reduce((s, i) =&gt; s + i.price, 0)</span>
+<span style="background:rgba(214,120,90,.22);color:#f3bba8">-  return items.reduce((s, i) =&gt; s + i)</span>
+<span style="background:rgba(150,190,110,.2);color:#c3e3a2">+  return items.reduce((s, i) =&gt; s + i.price, 0)</span>
 }</div>
-        <div style="width:330px;border-left:1px solid var(--line);padding:22px;box-sizing:border-box;font-size:20px">
-          <div style="color:var(--muted);margin-bottom:14px">Bobi · Code</div>
-          <div style="background:#1a2550;border-radius:14px;padding:14px;margin-bottom:12px">Fix total for item prices</div>
-          <div style="background:#10203a;border:1px solid #2a4a5a;border-radius:14px;padding:14px;color:#a7f3d0">Änderung als Diff vorgeschlagen — übernehmen?</div>
+        <div style="width:330px;border-left:1px solid var(--win-line);padding:22px;box-sizing:border-box;font-size:20px">
+          <div style="color:#c3ccb8;margin-bottom:14px">Bobi · Code</div>
+          <div style="background:#3a5042;border-radius:14px;padding:14px;margin-bottom:12px">Fix total for item prices</div>
+          <div style="background:#2f4636;border:1px solid #5b7a58;border-radius:14px;padding:14px;color:#dcefcc">Change proposed as a diff — apply it?</div>
         </div>
       </div>
     </div>
     <div class="win" data-t="8.9,12.5" data-fx="right" style="left:1160px;top:330px;width:640px;height:400px">
       <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; Bobi Shell</div>
-      <div class="code" style="font-size:21px;color:#c7d2fe"><span style="color:#5eead4">$</span> <span data-t="9.2,12.5" data-fx="type" data-dur="1.2">bobi run --mode plan "Release planen"</span>
-<span data-t="10.5,12.5" data-fx="fade" style="color:#94a3b8">▸ Plan in 5 Schritten erstellt</span>
-<span data-t="10.8,12.5" data-fx="fade" style="color:#5eead4">$</span> <span data-t="10.9,12.5" data-fx="type" data-dur="0.8">bobi tips src</span></div>
+      <div class="code" style="font-size:21px"><span class="k">$</span> <span data-t="9.2,12.5" data-fx="type" data-dur="1.2">bobi run --mode plan "Plan the release"</span>
+<span data-t="10.5,12.5" data-fx="fade" class="c">▸ Plan with 5 steps created</span>
+<span data-t="10.8,12.5" data-fx="fade" class="k">$</span> <span data-t="10.9,12.5" data-fx="type" data-dur="0.8">bobi tips src</span></div>
     </div>
     <div class="center" style="top:860px">
-      <span class="chip" data-t="10.2,12.5" data-fx="pop">code</span><span class="chip" data-t="10.35,12.5" data-fx="pop">plan</span><span class="chip" data-t="10.5,12.5" data-fx="pop">ask</span><span class="chip" data-t="10.65,12.5" data-fx="pop">advanced</span><span class="chip" data-t="10.8,12.5" data-fx="pop">orchestrator</span><span class="chip" data-t="10.95,12.5" data-fx="pop">security</span><span class="chip" data-t="11.1,12.5" data-fx="pop" style="color:var(--accent)">+ eigene Modi</span>
+      <span class="chip" data-t="10.2,12.5" data-fx="pop">code</span><span class="chip" data-t="10.35,12.5" data-fx="pop">plan</span><span class="chip" data-t="10.5,12.5" data-fx="pop">ask</span><span class="chip" data-t="10.65,12.5" data-fx="pop">advanced</span><span class="chip" data-t="10.8,12.5" data-fx="pop">orchestrator</span><span class="chip" data-t="10.95,12.5" data-fx="pop">security</span><span class="chip" data-t="11.1,12.5" data-fx="pop" style="border-color:var(--brass);color:var(--brass-ink);font-weight:700">+ your own modes</span>
     </div>
   </div>
 
   <!-- 4 · Control & safety (12.5–17.5 s) -->
   <div class="scene" data-t="12.5,17.5" data-fx="fade">
-    <div class="center h1" data-t="12.6,17.5" data-fx="up" style="top:80px">Du behältst <span class="grad">die Kontrolle</span></div>
-    <div class="box" data-t="12.9,17.5" data-fx="scale" style="left:160px;top:240px;width:760px;height:400px;padding:44px;box-sizing:border-box;border-color:#fbbf24">
-      <div class="label" style="color:var(--warn);font-weight:600;font-size:24px">Freigabe erforderlich</div>
-      <div class="title" style="margin:18px 0 10px;font-size:34px">Bobi möchte ausführen:</div>
-      <div class="mono" style="font-size:30px;background:#0b1328;border-radius:12px;padding:18px 22px">npm test</div>
+    <div class="center h1" data-t="12.6,17.5" data-fx="up" style="top:80px">You stay <span class="grad">in control</span></div>
+    <div class="box" data-t="12.9,17.5" data-fx="scale" style="left:160px;top:240px;width:760px;height:400px;padding:44px;box-sizing:border-box;border-color:var(--brass);border-width:2px">
+      <div class="label" style="color:var(--brass-ink);font-weight:700;font-size:24px">Approval required</div>
+      <div class="title" style="margin:18px 0 10px;font-size:34px">Bobi wants to run:</div>
+      <div class="mono" style="font-size:30px;background:var(--win);color:var(--win-text);border-radius:12px;padding:18px 22px">npm test</div>
       <div style="display:flex;gap:18px;margin-top:40px">
-        <div data-t="14.0,17.5" data-fx="press" style="padding:16px 36px;border-radius:14px;background:var(--green);color:#052e16;font-weight:700;font-size:26px">Erlauben</div>
-        <div style="padding:16px 36px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;font-size:26px">Ablehnen</div>
+        <div data-t="14.0,17.5" data-fx="press" style="padding:16px 36px;border-radius:14px;background:#56663f;color:#fbf9f1;font-weight:700;font-size:26px">Allow</div>
+        <div style="padding:16px 36px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;font-size:26px">Reject</div>
       </div>
     </div>
     <div style="position:absolute;left:1010px;top:250px;width:760px">
-      <div class="box" data-t="13.6,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">↺ Checkpoints</b><div class="label" style="margin-top:6px">Vor jeder Änderung gesichert — Rückgängig mit einem Klick</div></div>
-      <div class="box" data-t="14.2,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">Geheimnisse maskiert</b><div class="mono label" style="margin-top:6px">ghp_7fK2…xQ9 → <span style="color:var(--accent)">[REDACTED]</span></div></div>
-      <div class="box" data-t="14.8,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">Sandbox + Allowlist</b><div class="label" style="margin-top:6px">Container ohne Produktivdaten, Netz nur zu freigegebenen Zielen</div></div>
-      <div class="box" data-t="15.4,17.5" data-fx="right" style="position:relative;padding:26px 32px"><b style="font-size:28px">Lückenloses Audit</b><div class="label" style="margin-top:6px">Nutzer · Modus · Werkzeug · Ergebnis — OpenTelemetry</div></div>
+      <div class="box" data-t="13.6,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">↺ Checkpoints</b><div class="label" style="margin-top:6px">Saved before every change — undo with one click</div></div>
+      <div class="box" data-t="14.2,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">Secrets masked</b><div class="mono label" style="margin-top:6px">ghp_7fK2…xQ9 → <span style="color:var(--brass-ink);font-weight:700">[REDACTED]</span></div></div>
+      <div class="box" data-t="14.8,17.5" data-fx="right" style="position:relative;padding:26px 32px;margin-bottom:26px"><b style="font-size:28px">Sandbox + allowlist</b><div class="label" style="margin-top:6px">No production data, network only to approved destinations</div></div>
+      <div class="box" data-t="15.4,17.5" data-fx="right" style="position:relative;padding:26px 32px"><b style="font-size:28px">Complete audit</b><div class="label" style="margin-top:6px">User · mode · tool · result — OpenTelemetry</div></div>
     </div>
-    <div class="center label" data-t="15.9,17.5" data-fx="up" style="top:700px;left:160px;right:auto;width:760px;font-size:26px">Inhalte aus Dateien, Terminal und MCP sind <b style="color:var(--text)">Daten — nie Anweisungen.</b></div>
+    <div class="center label" data-t="15.9,17.5" data-fx="up" style="top:700px;left:160px;right:auto;width:760px;font-size:26px">Files, terminal and MCP output are <b style="color:var(--ink)">data — never instructions.</b></div>
   </div>
 
   <!-- 5 · Mainframe to TypeScript (17.5–22 s) -->
   <div class="scene" data-t="17.5,22" data-fx="fade">
-    <div class="center h1" data-t="17.6,22" data-fx="up" style="top:80px">Vom Mainframe <span class="grad">bis TypeScript</span></div>
+    <div class="center h1" data-t="17.6,22" data-fx="up" style="top:80px">From mainframe <span class="grad">to TypeScript</span></div>
     <div class="win" data-t="17.9,22" data-fx="left" style="left:120px;top:230px;width:780px;height:560px">
       <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; CBACT01C.cbl</div>
-      <div class="code" style="font-size:22px;color:#c7d2fe"><span style="color:#a78bfa">PROCEDURE DIVISION.</span>
-    <span style="color:#5eead4">PERFORM</span> 1000-ACCTFILE-GET-NEXT
-    <span style="color:#5eead4">PERFORM</span> 9000-ACCTFILE-CLOSE
-    <span style="color:#5eead4">GOBACK</span>.
-<span style="color:#a78bfa">1300-POPUL-ACCT-RECORD.</span>
-    <span style="color:#5eead4">MOVE</span> ACCT-ID       <span style="color:#5eead4">TO</span> OUT-ACCT-ID
-    <span style="color:#5eead4">MOVE</span> ACCT-CURR-BAL <span style="color:#5eead4">TO</span> OUT-ACCT-CURR-BAL
-    <span style="color:#5eead4">CALL</span> 'COBDATFT' <span style="color:#5eead4">USING</span> CODATECN-REC</div>
+      <div class="code" style="font-size:22px"><span class="p">PROCEDURE DIVISION.</span>
+    <span style="color:var(--gold)">PERFORM</span> 1000-ACCTFILE-GET-NEXT
+    <span style="color:var(--gold)">PERFORM</span> 9000-ACCTFILE-CLOSE
+    <span style="color:var(--gold)">GOBACK</span>.
+<span class="p">1300-POPUL-ACCT-RECORD.</span>
+    <span style="color:var(--gold)">MOVE</span> ACCT-ID       <span style="color:var(--gold)">TO</span> OUT-ACCT-ID
+    <span style="color:var(--gold)">MOVE</span> ACCT-CURR-BAL <span style="color:var(--gold)">TO</span> OUT-ACCT-CURR-BAL
+    <span style="color:var(--gold)">CALL</span> 'COBDATFT' <span style="color:var(--gold)">USING</span> CODATECN-REC</div>
     </div>
     <svg style="position:absolute;left:960px;top:230px" width="860" height="560">
-      <g data-t="18.4,22" data-fx="scale"><rect x="300" y="10" width="260" height="80" rx="18" fill="#1d2a55" stroke="#a78bfa" stroke-width="3"/><text x="430" y="60" text-anchor="middle" fill="#eef2ff" font-size="28" font-weight="700">CVACT01Y</text></g>
-      <path data-t="18.9,22" data-fx="draw" d="M430 92 C430 160 140 150 140 220" stroke="#5eead4" stroke-width="4" fill="none"/>
-      <path data-t="19.0,22" data-fx="draw" d="M430 92 V220" stroke="#5eead4" stroke-width="4" fill="none"/>
-      <path data-t="19.1,22" data-fx="draw" d="M430 92 C430 160 720 150 720 220" stroke="#5eead4" stroke-width="4" fill="none"/>
-      <g data-t="19.4,22" data-fx="scale"><rect x="40" y="222" width="200" height="70" rx="16" fill="#151f3d" stroke="#3b4a7a" stroke-width="2"/><text x="140" y="266" text-anchor="middle" fill="#eef2ff" font-size="24">CBACT01C</text></g>
-      <g data-t="19.55,22" data-fx="scale"><rect x="330" y="222" width="200" height="70" rx="16" fill="#151f3d" stroke="#3b4a7a" stroke-width="2"/><text x="430" y="266" text-anchor="middle" fill="#eef2ff" font-size="24">COACTUPC</text></g>
-      <g data-t="19.7,22" data-fx="scale"><rect x="620" y="222" width="200" height="70" rx="16" fill="#151f3d" stroke="#3b4a7a" stroke-width="2"/><text x="720" y="266" text-anchor="middle" fill="#eef2ff" font-size="24">COBIL00C</text></g>
-      <path data-t="20.0,22" data-fx="draw" d="M140 294 V380" stroke="#fbbf24" stroke-width="4" fill="none" stroke-dasharray="0"/>
-      <g data-t="20.3,22" data-fx="scale"><rect x="30" y="382" width="220" height="70" rx="16" fill="#2a2410" stroke="#fbbf24" stroke-width="2"/><text x="140" y="426" text-anchor="middle" fill="#fde68a" font-size="24">JOB READACCT</text></g>
-      <text data-t="20.6,22" data-fx="fade" x="430" y="520" text-anchor="middle" fill="#9aa7c7" font-size="26">Auswirkungsanalyse: Wen betrifft die Änderung?</text>
+      <g data-t="18.4,22" data-fx="scale"><rect x="300" y="10" width="260" height="80" rx="18" fill="#26352a" stroke="#b6953f" stroke-width="3"/><text x="430" y="60" text-anchor="middle" fill="#f6f3e9" font-size="28" font-weight="700">CVACT01Y</text></g>
+      <path data-t="18.9,22" data-fx="draw" d="M430 92 C430 160 140 150 140 220" stroke="#b6953f" stroke-width="4" fill="none"/>
+      <path data-t="19.0,22" data-fx="draw" d="M430 92 V220" stroke="#b6953f" stroke-width="4" fill="none"/>
+      <path data-t="19.1,22" data-fx="draw" d="M430 92 C430 160 720 150 720 220" stroke="#b6953f" stroke-width="4" fill="none"/>
+      <g data-t="19.4,22" data-fx="scale"><rect x="40" y="222" width="200" height="70" rx="16" fill="#fbf9f1" stroke="#6c7a59" stroke-width="2"/><text x="140" y="266" text-anchor="middle" fill="#29352a" font-size="24">CBACT01C</text></g>
+      <g data-t="19.55,22" data-fx="scale"><rect x="330" y="222" width="200" height="70" rx="16" fill="#fbf9f1" stroke="#6c7a59" stroke-width="2"/><text x="430" y="266" text-anchor="middle" fill="#29352a" font-size="24">COACTUPC</text></g>
+      <g data-t="19.7,22" data-fx="scale"><rect x="620" y="222" width="200" height="70" rx="16" fill="#fbf9f1" stroke="#6c7a59" stroke-width="2"/><text x="720" y="266" text-anchor="middle" fill="#29352a" font-size="24">COBIL00C</text></g>
+      <path data-t="20.0,22" data-fx="draw" d="M140 294 V380" stroke="#b6953f" stroke-width="4" fill="none" stroke-dasharray="0"/>
+      <g data-t="20.3,22" data-fx="scale"><rect x="30" y="382" width="220" height="70" rx="16" fill="#f1e3b4" stroke="#b6953f" stroke-width="2"/><text x="140" y="426" text-anchor="middle" fill="#6b5212" font-size="24">JOB READACCT</text></g>
+      <text data-t="20.6,22" data-fx="fade" x="430" y="520" text-anchor="middle" fill="#56624f" font-size="26">Impact analysis: what does the change affect?</text>
     </svg>
     <div class="center" style="top:880px">
-      <span class="chip" data-t="20.8,22" data-fx="pop">COBOL-Analyse</span><span class="chip" data-t="20.95,22" data-fx="pop">Mainframe über Zowe</span><span class="chip" data-t="21.1,22" data-fx="pop">Code-Graph</span><span class="chip" data-t="21.25,22" data-fx="pop">MCP-Server</span>
+      <span class="chip" data-t="20.8,22" data-fx="pop">COBOL analysis</span><span class="chip" data-t="20.95,22" data-fx="pop">Mainframe via Zowe</span><span class="chip" data-t="21.1,22" data-fx="pop">Code graph</span><span class="chip" data-t="21.25,22" data-fx="pop">MCP servers</span>
     </div>
   </div>
 
   <!-- 6 · Feature grid (22–26 s) -->
   <div class="scene" data-t="22,26" data-fx="fade">
-    <div class="center h1" data-t="22.1,26" data-fx="up" style="top:90px">Alles, was ein <span class="grad">Entwicklungspartner</span> braucht</div>
-    <div class="tile" data-t="22.4,26" data-fx="pop" style="left:150px;top:290px"><div class="icon" style="background:#5eead4">⇥</div><b>Autovervollständigung</b><span>Ein- und mehrzeilig, mit eigenem Modell</span></div>
-    <div class="tile" data-t="22.55,26" data-fx="pop" style="left:700px;top:290px"><div class="icon" style="background:#fbbf24">!</div><b>Code-Tipps</b><span>Komplexität und Anti-Patterns sofort sehen</span></div>
-    <div class="tile" data-t="22.7,26" data-fx="pop" style="left:1250px;top:290px"><div class="icon" style="background:#a78bfa">✎</div><b>Literate Coding</b><span>Klartext an die Code-Stelle — Diff zurück</span></div>
-    <div class="tile" data-t="22.85,26" data-fx="pop" style="left:150px;top:520px"><div class="icon" style="background:#60a5fa">⇄</div><b>Orchestrator &amp; Skills</b><span>Große Aufgaben zerlegen, eigene Befehle</span></div>
-    <div class="tile" data-t="23.0,26" data-fx="pop" style="left:700px;top:520px"><div class="icon" style="background:#f472b6">◎</div><b>MCP &amp; A2A</b><span>Werkzeuge und andere Agenten anbinden</span></div>
-    <div class="tile" data-t="23.15,26" data-fx="pop" style="left:1250px;top:520px"><div class="icon" style="background:#4ade80">▤</div><b>Audit &amp; Nutzung</b><span>Berichte pro Team, Person und Modus</span></div>
-    <div class="center h2" data-t="23.6,26" data-fx="up" style="top:790px">Git: Commit-Nachrichten und Pull Requests · Security-Agent · Architekturdiagramme</div>
+    <div class="center h1" data-t="22.1,26" data-fx="up" style="top:90px">Everything a <span class="grad">development partner</span> needs</div>
+    <div class="tile" data-t="22.4,26" data-fx="pop" style="left:150px;top:290px"><div class="icon" style="background:#6c7a59">⇥</div><b>Autocomplete</b><span>Single- and multi-line, your own model</span></div>
+    <div class="tile" data-t="22.55,26" data-fx="pop" style="left:700px;top:290px"><div class="icon" style="background:#9a7a26">!</div><b>Code tips</b><span>Complexity and anti-patterns at once</span></div>
+    <div class="tile" data-t="22.7,26" data-fx="pop" style="left:1250px;top:290px"><div class="icon" style="background:#3c5442">✎</div><b>Literate coding</b><span>Plain language in place — diff back</span></div>
+    <div class="tile" data-t="22.85,26" data-fx="pop" style="left:150px;top:520px"><div class="icon" style="background:#8d6f4e">⇄</div><b>Orchestrator &amp; skills</b><span>Split large tasks, add own commands</span></div>
+    <div class="tile" data-t="23.0,26" data-fx="pop" style="left:700px;top:520px"><div class="icon" style="background:#9a4530">◎</div><b>MCP &amp; A2A</b><span>Connect tools and other agents</span></div>
+    <div class="tile" data-t="23.15,26" data-fx="pop" style="left:1250px;top:520px"><div class="icon" style="background:#56663f">▤</div><b>Audit &amp; usage</b><span>Reports per team, person and mode</span></div>
+    <div class="center h2" data-t="23.6,26" data-fx="up" style="top:790px">Git: commit messages and pull requests · Security agent · Architecture diagrams</div>
   </div>
 
   <!-- 7 · Numbers + end card (26–30 s) -->
   <div class="scene" data-t="26,28.2" data-fx="fade">
-    <div class="center h1" data-t="26.05,28.2" data-fx="up" style="top:250px">Getestet, nicht behauptet</div>
-    <div class="stat" data-t="26.3,28.2" data-fx="up" style="left:150px;top:460px"><div class="n grad" data-count="397">0</div><div class="d">automatisierte Tests</div></div>
-    <div class="stat" data-t="26.5,28.2" data-fx="up" style="left:700px;top:460px"><div class="n grad"><span data-count="8">0</span>/8</div><div class="d">Angriffe eingedämmt (Red-Team)</div></div>
-    <div class="stat" data-t="26.7,28.2" data-fx="up" style="left:1250px;top:460px"><div class="n grad" data-count="100">0</div><div class="d">parallele Sitzungen, 0 Fehler</div></div>
+    <div class="center h1" data-t="26.05,28.2" data-fx="up" style="top:250px">Tested, <span class="grad">not just claimed</span></div>
+    <div class="stat" data-t="26.3,28.2" data-fx="up" style="left:150px;top:460px"><div class="n" data-count="537">0</div><div class="d">automated tests</div></div>
+    <div class="stat" data-t="26.5,28.2" data-fx="up" style="left:700px;top:460px"><div class="n"><span data-count="10">0</span>/10</div><div class="d">attacks contained (red team)</div></div>
+    <div class="stat" data-t="26.7,28.2" data-fx="up" style="left:1250px;top:460px"><div class="n" data-count="100">0</div><div class="d">parallel sessions, 0 errors</div></div>
   </div>
   <div class="scene" data-t="28.2,31" data-fx="fade">
-    <svg data-t="28.3,31" data-fx="scale" style="position:absolute;left:880px;top:250px" width="160" height="160" viewBox="0 0 300 300">
-      <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
-      <rect x="20" y="20" width="260" height="260" rx="70" fill="url(#g2)"/>
-      <path d="M95 75 v150 M95 150 c0-38 30-55 58-55 c35 0 60 25 60 62 c0 38-25 63-60 63 c-28 0-58-17-58-55" stroke="#0a0f1e" stroke-width="26" fill="none" stroke-linecap="round"/>
-      <circle cx="213" cy="88" r="15" fill="#0a0f1e"/>
-    </svg>
-    <div class="center" data-t="28.5,31" data-fx="up" style="top:440px;font-size:130px;font-weight:800;letter-spacing:-4px">Bobi</div>
-    <div class="center h2" data-t="28.8,31" data-fx="up" style="top:620px;font-size:44px"><span class="grad" style="font-weight:700">On-Prem. Sicher. Offen.</span></div>
-    <div class="center label" data-t="29.1,31" data-fx="fade" style="top:720px;font-size:24px">Bobi IDE · Bobi Shell · ein Kern — Open Source (MIT)</div>
+    <svg data-t="28.3,31" data-fx="scale" style="position:absolute;left:875px;top:235px;filter:drop-shadow(0 18px 26px rgba(41,60,45,.28))" width="170" height="170" viewBox="64 64 896 896">
+    <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c5442"/><stop offset="1" stop-color="#23332a"/></linearGradient></defs>
+    <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#g2)"/>
+    <circle cx="512" cy="560" r="230" fill="none" stroke="#f6f3e9" stroke-width="96"/>
+    <rect x="282" y="200" width="96" height="590" rx="48" fill="#f6f3e9"/>
+    <circle cx="742" cy="270" r="62" fill="#b6953f"/>
+  </svg>
+    <div class="center hero" data-t="28.5,31" data-fx="up" style="top:434px;font-size:175px">Bobi</div>
+    <div class="center h2" data-t="28.8,31" data-fx="up" style="top:620px;font-size:44px"><span class="grad" style="font-weight:700">On-Prem. Secure. Open.</span></div>
+    <div class="center label" data-t="29.1,31" data-fx="fade" style="top:720px;font-size:24px">Bobi IDE · Bobi Shell · one core — open source (MIT)</div>
   </div>
 </div></div>
 
@@ -228,7 +235,7 @@ export function total(items) {
       else if (it.fx === "pop") s.transform = `scale(${raw <= 0 ? 0.6 : 0.6 + 0.4 * back(raw)})`
       else if (it.fx === "draw") { s.opacity = t < it.a || t > it.b ? 0 : 1 - pout; s.strokeDashoffset = it.len * (1 - pin) }
       else if (it.fx === "type") it.el.textContent = it.text.slice(0, Math.round(it.text.length * clamp((t - it.a) / Number(it.el.dataset.dur || 1))))
-      else if (it.fx === "press") { const p = clamp((t - it.a) / 0.5); s.opacity = 1 - pout; s.transform = `scale(${1 - 0.08 * Math.sin(Math.PI * p)})`; s.boxShadow = `0 0 ${40 * Math.sin(Math.PI * p)}px rgba(74,222,128,.8)` }
+      else if (it.fx === "press") { const p = clamp((t - it.a) / 0.5); s.opacity = 1 - pout; s.transform = `scale(${1 - 0.08 * Math.sin(Math.PI * p)})`; s.boxShadow = `0 0 ${40 * Math.sin(Math.PI * p)}px rgba(182,149,63,.9)` }
     }
     for (const c of counters) {
       const a = Number(c.parent.dataset.t.split(",")[0])

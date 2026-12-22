@@ -2,9 +2,9 @@
 // Builds the Bobi feature tour: narration → timeline → frame-exact recording of
 // tour.html → H.264 video, voice + generated background music (ducked under the voice), subtitles (SRT/VTT and
 // an MP4 subtitle track). Needs ffmpeg/ffprobe (Homebrew), Playwright's Chromium and a voice:
-//   Piper (recommended, freely licensed): PIPER_BIN=<…/piper> PIPER_MODEL=<…/de_DE-thorsten-high.onnx>
-//     [ESPEAK_DATA_PATH=<espeak-ng-data>] – voice model MIT, Thorsten-Voice data CC0
-//   otherwise macOS `say -v Anna` (Apple licence: personal, non-commercial use only – drafts)
+//   Piper (recommended, freely licensed): PIPER_BIN=<…/piper> PIPER_MODEL=<…/en_US-ljspeech-medium.onnx>
+//     [ESPEAK_DATA_PATH=<espeak-ng-data>] – voice model MIT (rhasspy/piper-voices), LJ Speech dataset public domain
+//   otherwise macOS `say -v Samantha` (Apple licence: personal, non-commercial use only – drafts)
 //   bun docs/media/bobi-tour/make.ts            full build → bobi-tour.mp4
 //   bun docs/media/bobi-tour/make.ts --timing   only narration + tour-data.js (for previewing tour.html)
 //   bun docs/media/bobi-tour/make.ts --stills   timeline + one PNG per scene for review
@@ -38,9 +38,9 @@ const timeline = narration.map((scene) => {
   const spoken = scene.speak ?? scene.text
   const file = path.join(WORK, `${scene.id}.${PIPER ? "wav" : "aiff"}`)
   if (PIPER) {
-    const r = Bun.spawnSync([PIPER.bin, "-m", PIPER.model, "-f", file, "--sentence-silence", "0.35", "--length-scale", "1.02", "--noise-scale", "0.7"], { stdin: Buffer.from(spoken), stdout: "pipe", stderr: "pipe" })
+    const r = Bun.spawnSync([PIPER.bin, "-m", PIPER.model, "-f", file, "--sentence-silence", "0.35", "--length-scale", "0.93", "--noise-scale", "0.7"], { stdin: Buffer.from(spoken), stdout: "pipe", stderr: "pipe", env: { ...process.env, PYTHONUTF8: "1" } })
     if (r.exitCode !== 0) throw new Error(`piper failed: ${r.stderr.toString().slice(-500)}`)
-  } else run(["say", "-v", "Anna", "-r", "178", "-o", file, spoken])
+  } else run(["say", "-v", "Samantha", "-r", "178", "-o", file, spoken])
   const audioDur = duration(file)
   const dur = Math.max(MIN_SCENE, LEAD + audioDur + TAIL)
   const entry = { id: scene.id, text: scene.text, start: Number(start.toFixed(3)), dur: Number(dur.toFixed(3)), audioStart: LEAD, audioDur: Number(audioDur.toFixed(3)), file }
@@ -60,7 +60,7 @@ const stamp = (t: number, sep: string) => {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}${sep}${String(ms % 1000).padStart(3, "0")}`
 }
 const cues = timeline.flatMap((s) => {
-  const sentences = s.text.match(/[^.!?]+[.!?]*/g)!.map((x) => x.trim()).filter(Boolean)
+  const sentences = s.text.match(/\S.*?(?:[.!?]+(?=\s|$)|$)/g)!.map((x) => x.trim()).filter(Boolean)
   const chars = sentences.reduce((n, x) => n + x.length, 0)
   let at = s.start + s.audioStart
   return sentences.map((text) => {
@@ -105,7 +105,7 @@ if (process.argv.includes("--timing")) process.exit(0)
 const browser = await chromium.launch()
 const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
 await tab.goto(`file://${path.join(DIR, "tour.html")}#record`)
-await tab.evaluate(() => document.fonts.ready)
+await tab.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())))
 const seek = (t: number) => tab.evaluate((time) => (window as unknown as { __seek(t: number): void }).__seek(time), t)
 
 if (process.argv.includes("--stills")) {
@@ -135,5 +135,5 @@ await browser.close()
 
 // 5. Mux video, audio and the subtitle track.
 const out = path.join(DIR, "bobi-tour.mp4")
-run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", mix, "-i", path.join(DIR, "bobi-tour.srt"), "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "copy", "-c:s", "mov_text", "-metadata:s:s:0", "language=deu", "-metadata:s:a:0", "language=deu", "-movflags", "+faststart", out])
+run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", mix, "-i", path.join(DIR, "bobi-tour.srt"), "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "copy", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-metadata:s:a:0", "language=eng", "-movflags", "+faststart", out])
 console.error(`wrote ${out} (${total.toFixed(1)} s)`)
