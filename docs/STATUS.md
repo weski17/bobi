@@ -290,7 +290,7 @@ All ADRs 0001–0011 accepted. Open questions answered:
 | Point | Resolution |
 |---|---|
 | Checkpoints without git | Hidden repository + `.git` pointer (ADR-0006) |
-| License | MIT, © Finanz Informatik GmbH & Co. KG |
+| License | MIT, © Finanz Informatik GmbH & Co. KG and Wael Eskeif |
 | Approval prompt in the UI untested | e2e test answers it by keyboard |
 | Sandbox image 4.5 GB | 1.9 GB (engine packages only) |
 | Terminals in the UI (WebSockets) | Bobi server on a Node HTTP server (ADR-0013 follow-up) |
