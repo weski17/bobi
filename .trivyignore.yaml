@@ -319,3 +319,87 @@ vulnerabilities:
     statement: >-
       checked 2026-12-05; ws 8.21.0/8.22.0 in the pinned engine (WebSocket server for the terminal, effect platform). A malicious WebSocket peer can exhaust memory with unanswered Pings; the server needs the password to reach it and the container has memory limits and restarts. Not fixed on our side; goes away with an engine update. Reachability by an authenticated peer is real, so this entry is short-lived
     expired_at: 2027-01-15
+
+  # image scan of 2026-12-22 (main went red): new advisories since the 2026-12-05 baseline, same components, narrow paths
+  - id: CVE-2026-97044
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-x64@*/node_modules/@esbuild/linux-x64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
+      - "opt/ollama/bin/ollama"
+    statement: >-
+      checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
+    expired_at: 2027-01-15
+  - id: CVE-2026-97048
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-x64@*/node_modules/@esbuild/linux-x64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
+      - "opt/ollama/bin/ollama"
+    statement: >-
+      checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
+    expired_at: 2027-01-15
+  - id: CVE-2026-97049
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-x64@*/node_modules/@esbuild/linux-x64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
+      - "opt/ollama/bin/ollama"
+    statement: >-
+      checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
+    expired_at: 2027-01-15
+  - id: CVE-2026-97053
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-x64@*/node_modules/@esbuild/linux-x64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
+      - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
+      - "opt/ollama/bin/ollama"
+    statement: >-
+      checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
+    expired_at: 2027-01-15
+  - id: CVE-2026-137197
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/package.json"
+    statement: >-
+      checked 2026-12-22; cross-spawn 7.0.6 (the flaw concerns spawning batch files through cmd.exe on Windows; the image runs Linux; Bobi's own copy is 7.1.2) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-93750
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/http-cache-semantics@4.2.0/node_modules/http-cache-semantics/package.json"
+    statement: >-
+      checked 2026-12-22; http-cache-semantics 4.2.0 (HTTP cache of the build tooling's downloads) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-133245
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/parse5@7.3.0/node_modules/parse5/package.json"
+    statement: >-
+      checked 2026-12-22; parse5 7.3.0 (HTML parser of the UI build and test tooling) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-140118
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/tar@7.5.22/node_modules/tar/package.json"
+    statement: >-
+      checked 2026-12-22; node-tar 7.5.22 (flaws need extraction of a crafted archive) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-140119
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/tar@7.5.22/node_modules/tar/package.json"
+    statement: >-
+      checked 2026-12-22; node-tar 7.5.22 (flaws need extraction of a crafted archive) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-140229
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/tar@7.5.22/node_modules/tar/package.json"
+    statement: >-
+      checked 2026-12-22; node-tar 7.5.22 (flaws need extraction of a crafted archive) in the pinned engine (vendor/opencode/node_modules), pulled in by build and install tooling, not by the server request path. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
+  - id: CVE-2026-140097
+    paths:
+      - "opt/bobi/vendor/opencode/node_modules/.bun/vite@7.3.6*/node_modules/vite/package.json"
+    statement: >-
+      checked 2026-12-22; vite 7.3.6 in the pinned engine, a build and dev-server tool of the UI packages. The flaw is in the dev server's `__vite-browser-external` module; the image serves the built UI and starts no Vite dev server. Reachability beyond the dependency chain not analysed. Goes away with an engine update
+    expired_at: 2027-01-15
