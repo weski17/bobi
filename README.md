@@ -128,6 +128,11 @@ deployment: [DEPLOYMENT.md](docs/DEPLOYMENT.md) · [Handbuch](docs/HANDBUCH.md#d
 
 ## How it works
 
+<p align="center"><img src="docs/media/diagrams/bobi-how-it-works.png" alt="How Bobi works: clients, container sandbox with egress allowlist, your model gateway, audit and mainframe" width="100%"></p>
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   IDE[Bobi IDE] --> S
@@ -139,6 +144,8 @@ flowchart LR
   S --> M[Your model gateway<br/>LiteLLM · vLLM · Ollama]
   S --> O[OpenTelemetry · audit]
 ```
+
+</details>
 
 Bobi embeds the [OpenCode](https://github.com/anomalyco/opencode) engine (MIT) and turns it into Bobi with one host
 plugin: secure policy, modes, rules, trust, masking, audit. Details: [architecture](docs/ARCHITECTURE.md),
