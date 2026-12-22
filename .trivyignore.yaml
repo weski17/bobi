@@ -168,21 +168,18 @@ vulnerabilities:
   - id: GHSA-f897-62hf-6gxq
     statement: baseline 2026-11-06, engine or base image dependency, not triaged
     expired_at: 2027-02-06
-  - id: CVE-2026-78661
-    statement: published after the baseline (2026-11-06); golang.org/x/net/html in the pinned Ollama binary (opt/ollama/bin/ollama, v0.40.13), fixed upstream in x/net 0.62.0, goes away with an Ollama update; reachability not analysed
-    expired_at: 2027-02-06
   - id: CVE-2026-97054
     paths:
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-x64@*/node_modules/@esbuild/linux-x64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
-      - "opt/ollama/bin/ollama"
     statement: >-
       checked 2026-11-19; Go standard library (net/http, HTTP/1 servers, MaxBytesReader), fixed in Go 1.26.11. esbuild
       and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on
       127.0.0.1 inside the demo container only, so only processes in the container reach it. Short expiry: update
       Ollama to a release built with Go >= 1.26.11 (latest stable v0.40.16 on 2026-11-19, Go version not verified).
+      Update 2026-12-22: Ollama is v0.40.25 (Go 1.26.12), so its path is no longer listed in this file.
     expired_at: 2026-12-19
 
   # security review 2026-12-05 (H-4): engine copies, narrow paths, short expiry so the engine update is due first
@@ -327,7 +324,6 @@ vulnerabilities:
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
-      - "opt/ollama/bin/ollama"
     statement: >-
       checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
     expired_at: 2027-01-15
@@ -337,7 +333,6 @@ vulnerabilities:
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
-      - "opt/ollama/bin/ollama"
     statement: >-
       checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
     expired_at: 2027-01-15
@@ -347,7 +342,6 @@ vulnerabilities:
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
-      - "opt/ollama/bin/ollama"
     statement: >-
       checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
     expired_at: 2027-01-15
@@ -357,7 +351,6 @@ vulnerabilities:
       - "opt/bobi/vendor/opencode/node_modules/.bun/@esbuild+linux-arm64@*/node_modules/@esbuild/linux-arm64/bin/esbuild"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-x64@*/node_modules/@typescript/native-preview-linux-x64/lib/tsgo"
       - "opt/bobi/vendor/opencode/node_modules/.bun/@typescript+native-preview-linux-arm64@*/node_modules/@typescript/native-preview-linux-arm64/lib/tsgo"
-      - "opt/ollama/bin/ollama"
     statement: >-
       checked 2026-12-22; Go standard library (net/http, mime/multipart and related), fixed in Go 1.26.12 / 1.27.5. esbuild and tsgo are build tools of the engine and never run an HTTP server in the image. Ollama does, but listens on 127.0.0.1 inside the demo container only. Goes away with an engine or Ollama update to a release built with a fixed Go.
     expired_at: 2027-01-15
