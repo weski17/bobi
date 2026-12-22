@@ -6,6 +6,11 @@ upstream analysis that led to them is in [`docs/analysis/`](analysis/). German u
 
 ## 1. Overview
 
+<p align="center"><img src="media/diagrams/bobi-how-it-works.png" alt="Bobi overview: clients, container sandbox, model gateway, audit, mainframe" width="100%"></p>
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   subgraph Clients["Clients (thin)"]
@@ -35,6 +40,8 @@ flowchart LR
   SERVER -- "JSONL" --> AUDIT["~/.bobi/audit<br/>(reports, usage)"]
 ```
 
+</details>
+
 **One core, two surfaces.** All behaviour – modes, rules, permissions, configuration, audit – lives in the server
 process. The IDE and the shell are thin clients; neither implements agent logic. Other agents reach the same core
 through A2A, restricted to reading.
@@ -63,6 +70,10 @@ through A2A, restricted to reading.
 
 Rule: **Bobi code never lives inside `vendor/`.** Anything that must change there is a numbered patch in
 `patches/<upstream>/`.
+
+Who builds on whom:
+
+<p align="center"><img src="media/diagrams/bobi-packages.png" alt="Package map: surfaces, server, core and tool packages" width="100%"></p>
 
 ## 3. Repository layout
 
@@ -111,6 +122,8 @@ Project files are used only after the user trusts the project (fingerprint of th
    web and MCP wrapped as `<untrusted-data>`.
 5. Every evaluation, answer, tool call and model step's tokens become audit records (OTLP and JSONL).
 6. Edits are snapshotted first; *undo* reverts the request's changes.
+
+<p align="center"><img src="media/diagrams/bobi-request.png" alt="Sequence of a request: client, Bobi server and core, engine, model gateway" width="100%"></p>
 
 ## 5. Security architecture
 
