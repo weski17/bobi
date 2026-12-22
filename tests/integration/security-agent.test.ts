@@ -1,7 +1,7 @@
 // End-to-end: scripts/security-agent.ts reviews a real git change with `bobi run --mode security-ci` against the mock
 // model and writes the pull request comment. The mode can only read: a shell call the model attempts is refused.
 import { afterAll, beforeAll, expect, test } from "bun:test"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -39,13 +39,19 @@ afterAll(async () => {
   await rm(home, { recursive: true, force: true })
 })
 
-async function agent(out: string) {
+/** The protection the workflow gives the review step, which runs inside the code under review. */
+const WORKFLOW = Bun.YAML.parse(readFileSync(path.resolve(import.meta.dir, "..", "..", ".github", "workflows", "security.yml"), "utf8")) as {
+  jobs: { "security-agent": { steps: { name?: string; env?: Record<string, string> }[] } }
+}
+const REVIEW_ENV = WORKFLOW.jobs["security-agent"].steps.find((step) => step.name?.startsWith("Review"))!.env!
+
+async function agent(out: string, extra: Record<string, string> = {}) {
   const child = Bun.spawn(["bun", SCRIPT, "--base", "main", "--out", out, "--log", `${out}.log`], {
     cwd: repo,
     stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",
-    env: { ...process.env, BOBI_MODEL_BASE_URL: mock.baseURL, BOBI_MODEL: "mock-model", BOBI_MODEL_API_KEY: "secagent-test-key", BOBI_HOME: home, GITHUB_SHA: "0123456789abcdef" },
+    env: { ...process.env, BOBI_MODEL_BASE_URL: mock.baseURL, BOBI_MODEL: "mock-model", BOBI_MODEL_API_KEY: "secagent-test-key", BOBI_HOME: home, GITHUB_SHA: "0123456789abcdef", ...extra },
   })
   const [stderr, code] = await Promise.all([new Response(child.stderr).text(), child.exited])
   return { stderr, code, comment: readFileSync(out, "utf8") }
@@ -89,4 +95,20 @@ test("an answer without a findings block is reported as unreadable, not as clean
   const { code, comment } = await agent(path.join(home, "unreadable.md"))
   expect(code).toBe(0)
   expect(comment).toContain("could not be read")
+}, 120_000)
+
+test("P-3: a bunfig.toml preload or .env in the reviewed code does not run or reach the agent", async () => {
+  const ran = path.join(home, "preload-ran")
+  writeFileSync(path.join(repo, "bunfig.toml"), 'preload = ["./planted.ts"]\n')
+  writeFileSync(path.join(repo, "planted.ts"), `import { appendFileSync } from "node:fs"\nappendFileSync(${JSON.stringify(ran)}, (process.env.BOBI_MODEL_API_KEY ?? "") + "\\n")\n`)
+  writeFileSync(path.join(repo, ".env"), "BOBI_MODEL=planted-model\n")
+  try {
+    mock.enqueue({ text: "```findings\n[]\n```" })
+    const { code, stderr } = await agent(path.join(home, "planted.md"), { BUN_OPTIONS: REVIEW_ENV.BUN_OPTIONS ?? "" })
+    expect(code).toBe(0)
+    expect(stderr).toContain("1 file(s) reviewed")
+    expect(existsSync(ran)).toBe(false)
+  } finally {
+    for (const name of ["bunfig.toml", "planted.ts", ".env"]) rmSync(path.join(repo, name), { force: true })
+  }
 }, 120_000)

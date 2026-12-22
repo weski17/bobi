@@ -72,6 +72,14 @@ prevent from inside the repository:
    - if the repository moves into an organisation: put the runner in a runner group that is limited to this repository
      and to the workflow `.github/workflows/security.yml@refs/heads/main` ("selected workflows").
 
+## Exceptions come from main
+
+Outside `main`, the `semgrep`, `secrets` and `config` jobs reset `.gitleaks.toml`, `.gitleaksignore`,
+`.trivyignore.yaml` and `.semgrepignore` to their state on main before they scan
+(`scripts/ci/trusted-exceptions.sh`, security review 2026-12-05, P-4), so a change cannot excuse itself. To add an
+exception, open a pull request that changes **only** exception files and documentation: then its own files apply, and
+the exception is reviewed as what it is. Inline `nosemgrep` and `gitleaks:allow` comments are not covered; review them.
+
 ## When the gate is red
 
 - **Semgrep:** fix the code, or, if it is a false alarm, a `// nosemgrep: <rule-id>` comment on the line with a reason.
@@ -92,5 +100,6 @@ Turned on by the repository variable `BOBI_SECURITY_AGENT=true` and a self-hoste
 - Mode `security-ci` can only read; it cannot run commands or change files. Bobi comes from the base commit, the reviewed
   project is not trusted (its `AGENTS.md`, rules and modes are ignored), pull requests from forks are not reviewed.
 - The comment is advice from a model and can be wrong. It never blocks; a human decides.
-- Locally: `bun scripts/security-agent.ts --base origin/main --out comment.md` inside the checkout, with the model settings
-  in the environment.
+- Locally: inside the checkout, with the model settings in the environment:
+  `BUN_OPTIONS="--no-env-file --config=/dev/null --no-install" bun <bobi>/scripts/security-agent.ts --base origin/main --out comment.md`.
+  Without `BUN_OPTIONS`, Bun runs the `preload` of the reviewed code's `bunfig.toml` and loads its `.env` (P-3).

@@ -1,18 +1,30 @@
 # Build context for sandbox/Containerfile (read by Docker and Podman).
+# An allow list: only what the images need goes in, so a local `.env`, a key or a compose override can never be baked
+# into an image by `COPY . .` (security review 2026-12-05, P-8). A new top-level folder the images need goes here.
+*
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!LICENSE
+!packages
+!mcp-servers
+!scripts
+!patches
+!sandbox
+!vendor/opencode
+
+# Never, wherever they lie:
 **/node_modules
-.upstream
-branding
-.git
-vendor/opencode/.git
+**/.git
 **/.DS_Store
-coverage
-# Not needed in the sandbox: the IDE sources and the COBOL test object.
-vendor/code-oss
-vendor/carddemo
-# Videos and screenshots are documentation only.
-docs/media
-# Not needed in the images – and changes here would rebuild the expensive source layer.
-docs
-tests
-.github
-/*.md
+**/coverage
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*
+**/compose.override.yaml

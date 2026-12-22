@@ -6,6 +6,15 @@ phases 1–8 (see [`docs/STATUS.md`](docs/STATUS.md) and the [demo guides](docs/
 
 ## [Unreleased]
 
+Security fixes from the review of 2026-12-05 (CI and images).
+
+**Upgrade notes (changed behaviour):**
+- Container images are published from `main` only; a manual run on another branch builds without publishing, and a
+  version tag that is not on `main` fails. `latest` moves with `main` only.
+- A pull request that changes a security exception file together with code is checked with the files from `main`.
+- The advisory security agent no longer loads `bunfig.toml` or `.env` from the code under review.
+- `.dockerignore` is an allow list: local `.env` files, keys and compose overrides cannot get into an image.
+
 Security fixes from the review of 2026-12-05 (proxy, addresses and approval rules).
 
 **Upgrade notes (changed behaviour):**

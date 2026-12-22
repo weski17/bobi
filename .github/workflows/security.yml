@@ -42,6 +42,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh scripts/ci/trusted-exceptions.sh "$BASE"
           baseline=""
           if [ -n "$BASE" ]; then baseline="--baseline-commit $(git merge-base "$BASE" HEAD)"; fi
           semgrep scan --config p/typescript --config p/secrets --error $baseline \
@@ -61,6 +62,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
         run: |
+          sh scripts/ci/trusted-exceptions.sh "$BASE"
           if [ "$EVENT" = "schedule" ]; then range="--all"
           elif [ -n "$BASE" ]; then range="$(git merge-base "$BASE" HEAD)..HEAD"
           elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..HEAD"
@@ -91,6 +93,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Exceptions come from main
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci/trusted-exceptions.sh "$BASE"
       - name: Trivy (misconfigurations in Containerfiles, compose and workflows; lockfiles it can read)
         run: |
           docker run --rm -v "$PWD:/repo:ro" -w /repo aquasec/trivy:0.57.0@sha256:cad5cc4c273b98de4e84d19b481399fae19cd2ba09914239e9d0597fa227a8e4 fs --timeout 15m \
@@ -159,6 +166,9 @@ jobs:
           BOBI_MODEL_API_KEY: ${{ secrets.BOBI_MODEL_API_KEY }}
           BOBI_HOME: ${{ runner.temp }}/bobi-home
           BOBI_USER: github-actions
+          # This step runs inside the code under review. Bun would load its bunfig.toml (`preload` runs code, here with
+          # the model key) and its .env; this switches both off, also for every Bun process Bobi starts (P-3).
+          BUN_OPTIONS: --no-env-file --config=/dev/null --no-install
         run: bun ../bobi-tool/scripts/security-agent.ts --base "${{ github.event.pull_request.base.sha }}" --out "$RUNNER_TEMP/comment.md" --log "$RUNNER_TEMP/agent.log"
       - name: Comment on the pull request (updates the agent's earlier comment)
         env:

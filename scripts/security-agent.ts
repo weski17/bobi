@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 // The advisory security agent of .github/workflows/security.yml (ADR-0027). Run it inside the checkout under review:
-//   bun <bobi>/scripts/security-agent.ts --base origin/main [--out comment.md] [--log agent.log]
+//   BUN_OPTIONS="--no-env-file --config=/dev/null --no-install" \
+//     bun <bobi>/scripts/security-agent.ts --base origin/main [--out comment.md] [--log agent.log]
+// BUN_OPTIONS matters: without it Bun runs the reviewed code's bunfig.toml `preload` and loads its .env.
 // It reviews the files changed since <base> with `bobi run --mode security-ci` (read-only) and writes the pull request
 // comment. Bobi itself comes from the checkout this script lives in, not from the code under review, and the reviewed
 // project is not trusted, so its AGENTS.md, rules and modes are ignored. It always exits 0 after a review: the agent
