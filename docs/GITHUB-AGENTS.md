@@ -1,41 +1,41 @@
-# Bobi in GitHub einsetzen (Pull Requests prüfen lassen)
+# Using Bobi in GitHub (having pull requests reviewed)
 
-Bobi lässt sich in GitHub Actions als Prüfer einsetzen. Dieses Dokument beschreibt, was im Repository schon läuft und wie
-eure Firma die modellbasierte Prüfung selbst einrichtet. **Der modellbasierte Teil ist hier nicht gebaut und nicht getestet** –
-er hängt von eurem Modell und eurem Runner ab.
+Bobi can be used as a reviewer in GitHub Actions. This document describes what already runs in the repository and how
+your company sets up the model-based review itself. **The model-based part is not built and not tested here** –
+it depends on your model and your runner.
 
-## 1. Läuft schon: Code-Tipps als Pull-Request-Check (ohne Modell)
+## 1. Already running: code tips as a pull request check (without a model)
 
-`.github/workflows/ci.yml`, Job `tips`: bei jedem Pull Request
+`.github/workflows/ci.yml`, job `tips`: on every pull request
 
 ```bash
-bobi tips --since "origin/<ziel-branch>" --fail-on warning
+bobi tips --since "origin/<target-branch>" --fail-on warning
 ```
 
-Der PR wird rot, wenn er **neue** Warnungen hinzufügt (zu komplexe oder zu lange Funktionen, Anti-Patterns). Bestehende Funde
-blockieren nicht. Grenzen und Schwellwerte: [HANDBUCH.md](HANDBUCH.md#8-code-tipps).
+The PR turns red when it adds **new** warnings (functions that are too complex or too long, anti-patterns). Existing findings
+do not block. Limits and thresholds: [HANDBOOK.md](HANDBOOK.md#8-code-tips).
 
-## 1b. Läuft schon: Security-Gate (ohne Modell) und Security-Agent (mit Modell, beratend)
+## 1b. Already running: security gate (without a model) and security agent (with a model, advisory)
 
-`.github/workflows/security.yml`: bei jedem Pull Request und jedem Push prüfen Semgrep, gitleaks, `bun audit` und Trivy; der
-Check `security-gate` ist nur grün, wenn alle grün sind. Ein Pull Request scheitert nur an dem, was er **neu** hinzufügt.
-Der Job `security-agent` (Modus `security-ci`, nur lesen) kommentiert den Pull Request und blockiert nie; er läuft nur auf
-einem Self-hosted Runner mit den Labels `self-hosted, bobi-model` und der Variable `BOBI_SECURITY_AGENT=true`.
-Details, Sperrregel für `main` und was bei Rot zu tun ist: [security/security-gate.md](security/security-gate.md).
+`.github/workflows/security.yml`: on every pull request and every push, Semgrep, gitleaks, `bun audit` and Trivy run; the
+`security-gate` check is green only when all of them are green. A pull request fails only on what it **newly** adds.
+The `security-agent` job (mode `security-ci`, read only) comments on the pull request and never blocks; it runs only on
+a self-hosted runner with the labels `self-hosted, bobi-model` and the variable `BOBI_SECURITY_AGENT=true`.
+Details, the protection rule for `main` and what to do on red: [security/security-gate.md](security/security-gate.md).
 
-## 2. Für eure Firma: Review mit Modell auf einem Self-hosted Runner
+## 2. For your company: review with a model on a self-hosted runner
 
-Das Modell steht im Firmennetz; GitHubs eigene Runner kommen nicht heran. Deshalb ein **Self-hosted Runner** im selben Netz
-(GitHub → Settings → Actions → Runners), auf dem Bobi und Bun installiert sind und `BOBI_MODEL_BASE_URL` auf euer Gateway zeigt
-(Schlüssel als Secret, nie im Repository).
+The model is on the company network; GitHub's own runners cannot reach it. Hence a **self-hosted runner** in the same network
+(GitHub → Settings → Actions → Runners), with Bobi and Bun installed and `BOBI_MODEL_BASE_URL` pointing to your gateway
+(key as a secret, never in the repository).
 
-Gerüst (anpassen, dann **in einem Test-Repository ausprobieren**):
+Skeleton (adapt it, then **try it out in a test repository**):
 
 ```yaml
 name: bobi-review
 on:
   pull_request:
-    types: [labeled]          # nur wenn jemand das Label "bobi-review" setzt – kein automatischer Lauf für fremde PRs
+    types: [labeled]          # only when someone sets the label "bobi-review" – no automatic run for third-party PRs
 permissions:
   contents: read
   pull-requests: write
@@ -53,20 +53,20 @@ jobs:
           BOBI_MODEL_API_KEY: ${{ secrets.BOBI_MODEL_API_KEY }}
           BOBI_USER: github-actions
         run: |
-          bobi --trust run --mode security "Prüfe die Änderungen dieses Pull Requests gegen ${{ github.base_ref }} (git diff origin/${{ github.base_ref }}...HEAD). Nenne nur konkrete Probleme mit Datei und Zeile." > review.md
-      - name: Kommentar
+          bobi --trust run --mode security "Review the changes of this pull request against ${{ github.base_ref }} (git diff origin/${{ github.base_ref }}...HEAD). Name only concrete problems with file and line." > review.md
+      - name: Comment
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: gh pr comment ${{ github.event.pull_request.number }} --body-file review.md
 ```
 
-Worauf ihr achten müsst:
+What you have to watch out for:
 
-- **Nur eigene Branches, nur auf Anforderung.** Ein PR aus einem Fork könnte Anweisungen im Code verstecken (Prompt Injection).
-  Bobi behandelt Dateiinhalt als Daten, aber der Runner hat Zugriff auf euer Netz – der Lauf darf deshalb nicht automatisch für Fremde starten.
-- **Lesende Modi.** `security` und `ask` verändern nichts. Ein Lauf ohne Bildschirm kann keine Freigaben beantworten; schreibende
-  Aktionen werden verweigert. Für Änderungen (Modus `code`) bräuchte es eine bewusste Auto-Freigabe, nur in einem Wegwerf-Branch.
-- **`--trust`** vertraut den Regeln und Modi des Repositories (AGENTS.md, `.bobi/`). Das ist bei eigenen Branches in Ordnung,
-  nicht bei fremdem Code.
-- **Nachweis:** `bobi dossier --out dossier.json --diff --test "<testbefehl>"` danach als Build-Artefakt hochladen; `bobi dossier verify`
-  prüft es später.
-- **Qualität:** hängt vom Modell ab. Das Modell der Demo ist dafür zu schwach.
+- **Own branches only, on request only.** A PR from a fork could hide instructions in the code (prompt injection).
+  Bobi treats file content as data, but the runner has access to your network – so the run must not start automatically for outsiders.
+- **Read-only modes.** `security` and `ask` change nothing. A run without a screen cannot answer approvals; writing
+  actions are denied. Changes (mode `code`) would need a deliberate auto-approval, only in a throw-away branch.
+- **`--trust`** trusts the repository's rules and modes (AGENTS.md, `.bobi/`). That is fine for your own branches,
+  not for third-party code.
+- **Evidence:** afterwards upload `bobi dossier --out dossier.json --diff --test "<test-command>"` as a build artifact; `bobi dossier verify`
+  checks it later.
+- **Quality:** depends on the model. The demo's model is too weak for this.

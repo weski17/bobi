@@ -2,7 +2,7 @@
 
 Status: **implemented** (phases 0–7, 2026-10-20). Decisions are recorded in [`docs/adr/`](adr/README.md); the
 upstream analysis that led to them is in [`docs/analysis/`](analysis/). German user documentation:
-[`HANDBUCH.md`](HANDBUCH.md).
+[`HANDBOOK.md`](HANDBOOK.md).
 
 ## 1. Overview
 
@@ -90,7 +90,7 @@ bobi/
 ├── sandbox/             Containerfile (targets server, demo) · bobi-sandbox.sh · forward.ts · compose-masks.ts · demo/
 ├── scripts/             install.sh · apply-patches.ts · link-upstream.ts · bobiignore-paths.ts · ide/
 ├── tests/               integration · e2e · ide · sandbox · redteam (promptfoo) · load
-└── docs/                HANDBUCH.md · ARCHITECTURE.md · STATUS.md · DEVELOPMENT.md · adr/ · demos/ · analysis/ · media/
+└── docs/                HANDBOOK.md · ARCHITECTURE.md · STATUS.md · DEVELOPMENT.md · adr/ · demos/ · analysis/ · media/
 ```
 
 What Bobi reads in a project it works on:
@@ -171,4 +171,4 @@ Project files are used only after the user trusts the project (fingerprint of th
 ## 7. Quality gates
 
 `bun run test:coverage` (≥ 80 % lines/functions; currently 98 %), typecheck, Semgrep and the promptfoo red team in
-CI; IDE, terminal-UI, sandbox and load tests locally. See [HANDBUCH §16](HANDBUCH.md#16-qualität-und-tests).
+CI; IDE, terminal-UI, sandbox and load tests locally. See [Handbook §16](HANDBOOK.md#16-quality-and-tests).

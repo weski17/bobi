@@ -32,8 +32,8 @@ bun packages/shell/src/cli.ts …   # run bobi from source
 - **New dependency:** check the licence first and add it to `LICENSES.md`; unclear or commercial licences need the
   project owner's approval.
 - **Tests with every change** (mock model: `packages/mock-model`). Do not claim something works without running it.
-- **Language:** code, comments, commit messages and technical docs in English; conversations with the project
-  owner and the user handbook (`docs/HANDBUCH.md`) in German.
+- **Language:** code, comments, commit messages and documentation (including the user handbook
+  `docs/HANDBOOK.md`) in English; conversations with the project owner in German.
 - **Commits:** Conventional Commits (`feat(core): …`), small and focused; one branch per phase or topic.
 - Architecture decisions go into `docs/adr/` (next free number); progress into `docs/STATUS.md`.
 

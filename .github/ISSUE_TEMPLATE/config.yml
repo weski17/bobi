@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/weski17/bobi/discussions
     about: Questions, ideas and show-and-tell go to Discussions.
   - name: Read the handbook
-    url: https://github.com/weski17/bobi/blob/main/docs/HANDBUCH.md
-    about: Every feature with examples, configuration and troubleshooting (German).
+    url: https://github.com/weski17/bobi/blob/main/docs/HANDBOOK.md
+    about: Every feature with examples, configuration and troubleshooting.

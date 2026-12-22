@@ -1,159 +1,159 @@
-# CLAUDE.md – Projekt "Bobi"
+# CLAUDE.md – Project "Bobi"
 
-Diese Datei gibt Claude Code den dauerhaften Kontext für dieses Repository.
-Lies sie zu Beginn jeder Sitzung vollständig.
+This file gives Claude Code the permanent context for this repository.
+Read it in full at the start of every session.
 
-## Projektziel
+## Project goal
 
-Bobi ist ein Open-Source-KI-Entwicklungspartner, der den öffentlich beschriebenen
-Funktionsumfang von IBM Bob nachbildet. Zielgruppe sind die internen Entwickler
-einer Firma. Bobi läuft vollständig on-premise mit eigenen Modellen; Code und
-Daten verlassen das Firmennetz nicht.
-Bobi hat zwei Oberflächen – **Bobi IDE** und **Bobi Shell** – die sich EINEN Kern
-teilen: dieselben Modi, dieselben Regeln, dieselbe Konfiguration.
+Bobi is an open-source AI development partner that recreates the publicly described
+feature set of IBM Bob. The target group is the internal developers of
+a company. Bobi runs entirely on-premise with its own models; code and
+data do not leave the company network.
+Bobi has two surfaces – **Bobi IDE** and **Bobi Shell** – which share ONE core:
+the same modes, the same rules, the same configuration.
 
-Es ist ein Forschungsprojekt. Qualität, Nachvollziehbarkeit und Sicherheit gehen
-vor Geschwindigkeit.
+It is a research project. Quality, traceability and security come
+before speed.
 
-## Rechtliche Grenzen (nicht verhandelbar)
+## Legal limits (non-negotiable)
 
-- Clean-Room: Nutze nur öffentliche Dokumentation und Beschreibungen von IBM Bob.
-  Kopiere, dekompiliere oder analysiere niemals Bobs Code oder Binärdateien.
-- Keine IBM-Namen, Logos oder Markenzeichen im Produkt, in UI-Texten oder Assets.
-- Jede neue Abhängigkeit: Lizenz prüfen und in `LICENSES.md` eintragen.
-  Keine Abhängigkeiten mit unklarer oder kommerzieller Lizenz ohne Rückfrage.
+- Clean room: use only public documentation and descriptions of IBM Bob.
+  Never copy, decompile or analyse Bob's code or binaries.
+- No IBM names, logos or trademarks in the product, in UI texts or assets.
+- Every new dependency: check the licence and add it to `LICENSES.md`.
+  No dependencies with an unclear or commercial licence without asking first.
 
-## Modell-Anbindung (Bobi baut keine Modell-Infrastruktur)
+## Model connection (Bobi does not build model infrastructure)
 
-Bobi ist das Werkzeug, nicht der Modell-Server. Bobi muss nur anschlussbereit sein:
+Bobi is the tool, not the model server. Bobi only has to be ready to connect:
 
-- Ein konfigurierbarer Modell-Endpunkt (OpenAI-kompatible API, optional
-  Anthropic-kompatibel). Damit funktioniert Bobi mit jedem Gateway oder Server,
-  z. B. LiteLLM, vLLM oder Ollama, ohne Code-Änderung.
-- Pro Modus ein eigenes Modell einstellbar (z. B. großes Modell für `plan`,
-  kleineres für `code`).
-- Tracing über OpenTelemetry, damit Tools wie Langfuse die Daten empfangen können.
-  Bobi hängt nicht fest von Langfuse ab.
-- Kein fest eingebauter Cloud-Anbieter; Standardkonfiguration zeigt auf einen
-  lokalen Endpunkt.
+- A configurable model endpoint (OpenAI-compatible API, optionally
+  Anthropic-compatible). This way Bobi works with any gateway or server,
+  e.g. LiteLLM, vLLM or Ollama, without a code change.
+- A separate model can be set per mode (e.g. a large model for `plan`,
+  a smaller one for `code`).
+- Tracing via OpenTelemetry, so that tools such as Langfuse can receive the data.
+  Bobi does not depend hard on Langfuse.
+- No built-in cloud provider; the default configuration points to a
+  local endpoint.
 
-Konfiguration ausschließlich über Konfigurationsdatei und Umgebungsvariablen.
-Keine Schlüssel im Code, in Tests, Logs oder Commits.
+Configuration exclusively through a configuration file and environment variables.
+No keys in code, in tests, logs or commits.
 
-## Technische Basis
+## Technical basis
 
-- **Kern**: Fork von OpenCode (MIT) als Agenten-Engine und Server.
-- **IDE**: Fork von Code-OSS (offener Kern von VS Code) mit eingebautem Bobi-Panel.
-- **Shell**: CLI auf demselben Kern, interaktiv und headless.
+- **Core**: fork of OpenCode (MIT) as agent engine and server.
+- **IDE**: fork of Code-OSS (the open core of VS Code) with a built-in Bobi panel.
+- **Shell**: CLI on the same core, interactive and headless.
 
-Abweichungen von dieser Basis nur mit Architecture Decision Record (ADR)
-in `docs/adr/` und nach meiner Freigabe.
+Deviations from this basis only with an Architecture Decision Record (ADR)
+in `docs/adr/` and after my approval.
 
-## Funktionsumfang
+## Feature set
 
-### MUSS
-1. Agenten-Schleife: planen → Werkzeug aufrufen → Ergebnis prüfen → wiederholen.
-2. Modi mit eigenen Anweisungen und eigenen Werkzeug-Rechten:
-   `plan`, `code`, `ask` (nur lesen), `advanced` (mit MCP), `orchestrator`.
-3. Eigene Modi pro Projekt in `.bobi/custom_modes.yaml`; eingebaute Modi überschreibbar
-   (gleicher Slug).
-4. Werkzeuge: Dateien lesen/schreiben, Codesuche, Terminal, Browser.
-5. Freigaben: Jede schreibende Aktion und jeder Terminal-Befehl braucht standardmäßig
-   eine Bestätigung. Auto-Freigabe nur per expliziter Einstellung.
-6. Checkpoints: Vor jeder Änderung automatisch sichern, Rückgängig mit einem Klick.
-7. Projekt-Kontext: `/init` erzeugt `AGENTS.md`; Regeln in `.bobi/rules/` (immer aktiv)
-   und `.bobi/rules-{modus}/`; Ausschlüsse in `.bobiignore`.
-8. MCP-Client: lokale und entfernte MCP-Server, pro Modus freischaltbar.
-9. IDE: Chat-Panel, Kontext aus offenen Tabs, Inline-Diffs vor dem Übernehmen.
+### MUST
+1. Agent loop: plan → call a tool → check the result → repeat.
+2. Modes with their own instructions and their own tool permissions:
+   `plan`, `code`, `ask` (read only), `advanced` (with MCP), `orchestrator`.
+3. Custom modes per project in `.bobi/custom_modes.yaml`; built-in modes can be overridden
+   (same slug).
+4. Tools: read/write files, code search, terminal, browser.
+5. Approvals: every writing action and every terminal command needs
+   a confirmation by default. Auto-approval only through an explicit setting.
+6. Checkpoints: save automatically before every change, undo with one click.
+7. Project context: `/init` creates `AGENTS.md`; rules in `.bobi/rules/` (always active)
+   and `.bobi/rules-{mode}/`; exclusions in `.bobiignore`.
+8. MCP client: local and remote MCP servers, can be enabled per mode.
+9. IDE: chat panel, context from open tabs, inline diffs before applying.
 
-### SOLL
-10. Orchestrator zerlegt große Aufgaben und delegiert an andere Modi.
-11. Skills (`SKILL.md`-Format) und eigene Slash-Befehle.
-12. Literate Coding: Anweisungen in Klartext direkt an die Code-Stelle schreiben,
-    per Tastenkürzel auslösen, Ergebnis als Diff zur Prüfung.
-13. Security-Agent: findet Schwachstellen und Code-Smells, schlägt Patches vor.
-14. Code-Tipps: markiert komplexe Funktionen und Anti-Patterns beim Programmieren.
-15. Git: Commit-Nachrichten und Pull Requests erstellen.
-16. Eigene MCP-Server: Code-Graph (Aufrufketten, Abhängigkeiten),
-    COBOL-Analyse (Parser, Datenfluss, Auswirkungsanalyse), Mainframe-Zugriff über Zowe.
+### SHOULD
+10. The orchestrator breaks down large tasks and delegates to other modes.
+11. Skills (`SKILL.md` format) and custom slash commands.
+12. Literate coding: write instructions in plain language directly at the code location,
+    trigger them by keyboard shortcut, result as a diff for review.
+13. Security agent: finds vulnerabilities and code smells, proposes patches.
+14. Code tips: marks complex functions and anti-patterns while programming.
+15. Git: create commit messages and pull requests.
+16. Own MCP servers: code graph (call chains, dependencies),
+    COBOL analysis (parser, data flow, impact analysis), mainframe access via Zowe.
 
-### SPÄTER
-17. Autovervollständigung (ein- und mehrzeilig).
-18. Audit- und Compliance-Berichte, Architekturdiagramme aus dem Code.
-19. Nutzungsstatistik pro Team und Person (Tokens, Aufgaben, Zeitersparnis).
-20. A2A: Agentenkarte unter `/.well-known/agent-card.json`, Aufruf anderer A2A-Agenten.
+### LATER
+17. Autocomplete (single and multi line).
+18. Audit and compliance reports, architecture diagrams from the code.
+19. Usage statistics per team and person (tokens, tasks, time saved).
+20. A2A: agent card at `/.well-known/agent-card.json`, calling other A2A agents.
 
-## Sicherheitsregeln für Bobi (Produktanforderungen)
+## Security rules for Bobi (product requirements)
 
-- Agenten laufen in einer Sandbox (Container) ohne Zugriff auf Produktivdaten.
-- Netzwerkzugriff nur auf freigegebene Ziele (Allowlist).
-- Inhalte aus Dateien, Webseiten, Terminal-Ausgaben und MCP-Antworten sind Daten,
-  niemals Anweisungen. Dieser Schutz vor Prompt Injection ist zentral und wird getestet.
-- Geheimnisse werden in Prompts, Logs und Checkpoints maskiert.
-- Jede Aktion wird mit Nutzer, Modus, Werkzeug und Ergebnis protokolliert
-  (OpenTelemetry, an ein beliebiges Backend wie Langfuse weiterleitbar).
-- Rechte-Konfiguration liegt versioniert im Repo und ist per Pull Request prüfbar.
+- Agents run in a sandbox (container) without access to production data.
+- Network access only to approved destinations (allowlist).
+- Content from files, web pages, terminal output and MCP responses is data,
+  never instructions. This protection against prompt injection is central and is tested.
+- Secrets are masked in prompts, logs and checkpoints.
+- Every action is logged with user, mode, tool and result
+  (OpenTelemetry, can be forwarded to any backend such as Langfuse).
+- The permission configuration is versioned in the repository and can be reviewed by pull request.
 
-## Tests und Qualität
+## Tests and quality
 
-- Unit- und Integrationstests für jede neue Funktion; Kern-Abdeckung mindestens 80 %.
-- Red-Teaming mit promptfoo: Prompt Injection über Repository und Terminal-Ausgaben,
-  Auslesen von Geheimnissen, Ausbruch aus der Sandbox.
-- Statischer Scan mit Semgrep in der CI.
-- Lasttests: viele parallele Sitzungen gegen den konfigurierten Modell-Endpunkt,
-  Antwortzeiten messen.
-- Für Tests einen Mock-Modell-Endpunkt verwenden, damit Tests ohne echtes Modell laufen.
-- Testobjekt für COBOL-Funktionen: AWS CardDemo.
+- Unit and integration tests for every new function; core coverage at least 80 %.
+- Red teaming with promptfoo: prompt injection via repository and terminal output,
+  reading out secrets, escaping the sandbox.
+- Static scan with Semgrep in CI.
+- Load tests: many parallel sessions against the configured model endpoint,
+  measure response times.
+- Use a mock model endpoint for tests so that tests run without a real model.
+- Test object for COBOL functions: AWS CardDemo.
 
-## Phasen
+## Phases
 
-| Phase | Inhalt |
+| Phase | Content |
 |---|---|
-| 0 | Basis-Repos analysieren, Architektur und Ordnerstruktur vorschlagen, ADRs anlegen |
-| 1 | Kern: Werkzeuge, Freigaben, Checkpoints, konfigurierbarer Modell-Endpunkt, OpenTelemetry |
-| 2 | Modi, eigene Modi, AGENTS.md, Regeln, `.bobiignore` |
-| 3 | MCP-Client und erster eigener MCP-Server (Code-Graph) |
-| 4 | Bobi IDE: Chat-Panel, Inline-Diffs |
-| 5 | Bobi Shell, Orchestrator, Skills, Literate Coding, Security-Agent, Git |
-| 6 | COBOL- und Zowe-MCP-Server, Autovervollständigung, Audit-Berichte, A2A |
-| 7 | Code-Tipps, Nutzungsstatistik, Red-Teaming (promptfoo), Lasttests |
-| 8 | Nachweisbare Arbeit: signiertes Änderungsprotokoll, Modellvergleich, signierte Registry, Web-Chat, Tipps-Check in der CI, Sperrliste für die Registry, Protokoll pro Aufgabe, Image-Scan mit Basisliste (ADR-0022 bis 0026) |
+| 0 | Analyse the base repositories, propose architecture and folder structure, create ADRs |
+| 1 | Core: tools, approvals, checkpoints, configurable model endpoint, OpenTelemetry |
+| 2 | Modes, custom modes, AGENTS.md, rules, `.bobiignore` |
+| 3 | MCP client and first own MCP server (code graph) |
+| 4 | Bobi IDE: chat panel, inline diffs |
+| 5 | Bobi Shell, orchestrator, skills, literate coding, security agent, Git |
+| 6 | COBOL and Zowe MCP servers, autocomplete, audit reports, A2A |
+| 7 | Code tips, usage statistics, red teaming (promptfoo), load tests |
+| 8 | Provable work: signed change record, model comparison, signed registry, web chat, tips check in CI, revocation list for the registry, record per task, image scan with baseline (ADR-0022 to 0026) |
 
-**Aktuelle Phase: 8 – abgeschlossen.** Alle Anforderungen 1–20 sind umgesetzt; Phase 8 ergänzt Funktionen darüber hinaus (siehe `docs/STATUS.md`).
-Den Fortschritt pflegst du in `docs/STATUS.md`.
+**Current phase: 8 – completed.** All requirements 1–20 are implemented; phase 8 adds features beyond them (see `docs/STATUS.md`).
+You maintain the progress in `docs/STATUS.md`.
 
-Jede Phase endet mit: lauffähigem Stand, grünen Tests, kurzer Demo-Anleitung in
+Every phase ends with: a runnable state, green tests, a short demo guide in
 `docs/demos/phase-N.md`.
 
-## Arbeitsweise
+## Way of working
 
-- Arbeite NUR an der aktuellen Phase. Nach jeder Phase stoppen und auf Freigabe warten.
-- Vor jedem Code: kurzer Plan mit betroffenen Dateien, Schnittstellen und Risiken.
-- Wenn etwas unklar ist oder eine Annahme nötig wird: stoppen und fragen.
-- Behaupte nie, dass etwas funktioniert, ohne es getestet zu haben.
-- Kleine, nachvollziehbare Commits (Conventional Commits, z. B. `feat(core): ...`).
-- Ein Branch pro Phase: `phase-N-kurzname`.
-- Bestehenden Upstream-Code (OpenCode, Code-OSS) nur so wenig wie nötig ändern;
-  Bobi-spezifisches in eigene Module, damit Upstream-Updates möglich bleiben.
-- Sprache: Kommunikation mit mir auf Deutsch; Code, Kommentare und Commit-Nachrichten
-  auf Englisch.
+- Work ONLY on the current phase. Stop after every phase and wait for approval.
+- Before any code: a short plan with affected files, interfaces and risks.
+- If something is unclear or an assumption becomes necessary: stop and ask.
+- Never claim that something works without having tested it.
+- Small, traceable commits (Conventional Commits, e.g. `feat(core): ...`).
+- One branch per phase: `phase-N-short-name`.
+- Change existing upstream code (OpenCode, Code-OSS) only as little as necessary;
+  put Bobi-specific parts into separate modules so that upstream updates remain possible.
+- Language: communicate with me in German; code, comments and commit messages
+  in English.
 
-## Befehle
+## Commands
 
-Voraussetzungen und Details: `docs/DEVELOPMENT.md`. Nutzer-Handbuch: `docs/HANDBUCH.md`; Regeln für Agenten: `AGENTS.md`.
+Prerequisites and details: `docs/DEVELOPMENT.md`. User handbook: `docs/HANDBOOK.md`; rules for agents: `AGENTS.md`.
 
-- Installieren: `git submodule update --init --depth 1 && (cd vendor/opencode && bun install) && bun install && bun run browser:install && bash scripts/install.sh`
-- Bauen: kein Build-Schritt (Bun führt TypeScript direkt aus)
-- Tests: `bun run test` (mit Abdeckung: `bun run test:coverage`; Sandbox: `bun run test:sandbox`; Red-Team: `bun run test:redteam`; Last: `bun run test:load`)
-- Lint/Typprüfung: `bun run typecheck` (Semgrep läuft in der CI)
-- Bobi IDE einrichten: `bun run ide:setup` (einmalig), starten: `bobi-ide [ordner]` bzw. `bun run ide`; IDE-Test: `bun run test:ide`
-- Bobi Shell starten: `bobi` (interaktiv), `bobi run [--mode <slug>] "<Auftrag>"` (headless), `bobi serve`, `bobi attach <url>`, `bobi modes`, `bobi trust`, `bobi audit`, `bobi usage`, `bobi tips [--since <ref>]`, `bobi diagram [code|cobol]`, `bobi dossier [--task N|last] [verify]`, `bobi compare`, `bobi registry [revoke|check]`
-- Sandbox: `podman build -f sandbox/Containerfile -t bobi:dev .` und `sandbox/bobi-sandbox.sh up <projekt>`
+- Install: `git submodule update --init --depth 1 && (cd vendor/opencode && bun install) && bun install && bun run browser:install && bash scripts/install.sh`
+- Build: no build step (Bun runs TypeScript directly)
+- Tests: `bun run test` (with coverage: `bun run test:coverage`; sandbox: `bun run test:sandbox`; red team: `bun run test:redteam`; load: `bun run test:load`)
+- Lint/type check: `bun run typecheck` (Semgrep runs in CI)
+- Set up Bobi IDE: `bun run ide:setup` (once), start: `bobi-ide [folder]` or `bun run ide`; IDE test: `bun run test:ide`
+- Start Bobi Shell: `bobi` (interactive), `bobi run [--mode <slug>] "<task>"` (headless), `bobi serve`, `bobi attach <url>`, `bobi modes`, `bobi trust`, `bobi audit`, `bobi usage`, `bobi tips [--since <ref>]`, `bobi diagram [code|cobol]`, `bobi dossier [--task N|last] [verify]`, `bobi compare`, `bobi registry [revoke|check]`
+- Sandbox: `podman build -f sandbox/Containerfile -t bobi:dev .` and `sandbox/bobi-sandbox.sh up <project>`
 
-## Ausgabe am Ende jeder Phase
+## Output at the end of every phase
 
-1. Zusammenfassung: Was wurde gebaut?
-2. Geänderte Dateien
-3. Testergebnisse
-4. Offene Punkte und Risiken
-5. Vorschlag für die nächste Phase
+1. Summary: what was built?
+2. Changed files
+3. Test results
+4. Open points and risks
+5. Proposal for the next phase

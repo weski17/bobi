@@ -4,7 +4,7 @@
 #   gateway  – forwards 127.0.0.1:${BOBI_PORT} to the server (Docker cannot publish ports of internal-only containers)
 #   mock-model (profile "demo") – a test model, so everything runs without a real gateway
 #
-# Quick start (see docs/HANDBUCH.md, "Bobi als Container"):
+# Quick start (see docs/HANDBOOK.md, "Bobi as a container"):
 #   export BOBI_PROJECT=/absolute/path/to/project BOBI_SERVER_PASSWORD="$(openssl rand -base64 24)"
 #   bun sandbox/compose-masks.ts "$BOBI_PROJECT" > compose.override.yaml    # hide .bobiignore'd files (recommended)
 #   BOBI_MODEL_BASE_URL=http://mock-model:4001/v1 docker compose --profile demo up -d --build   # demo with the test model

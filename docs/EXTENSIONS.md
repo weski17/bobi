@@ -1,121 +1,121 @@
-# Eigene Erweiterungen im Unternehmen bereitstellen
+# Providing your own extensions inside the company
 
-Stand: 2026-11-28, Release 1.3.0. Diese Anleitung beschreibt, wie ein Team Bobi um eigene Bausteine erweitert und
-sie anderen Entwicklerinnen und Entwicklern zur Verfügung stellt, ohne dass dabei Code oder Anweisungen ungeprüft
-ins Haus kommen. Die Grundlagen stehen im [Handbuch](HANDBUCH.md); hier geht es um den Weg von „funktioniert bei mir“
-zu „gesichert für alle“.
+As of 2026-11-28, release 1.3.0. This guide describes how a team extends Bobi with its own building blocks and
+makes them available to other developers without unreviewed code or instructions coming
+into the company. The basics are in the [handbook](HANDBOOK.md); this is about the way from “works for me”
+to “secured for everyone”.
 
-## Was sich erweitern lässt
+## What can be extended
 
-| Baustein | Was er ist | Wie er verteilt wird | Vertrauensanker |
+| Building block | What it is | How it is distributed | Trust anchor |
 |---|---|---|---|
-| Skill (`SKILL.md`) | Anweisungen an das Modell | signiertes Paket aus der Registry | Schlüssel des Herausgebers |
-| Slash-Befehl (`*.md`) | Vorlage für einen Auftrag | signiertes Paket aus der Registry | Schlüssel des Herausgebers |
-| Eigener Modus | Rolle mit eigenen Werkzeugrechten | `custom_modes.yaml` im Projekt-Repository | Pull-Request-Prüfung |
-| Regeln (`.bobi/rules/`) | Vorgaben, die immer gelten | Projekt-Repository | Pull-Request-Prüfung |
-| MCP-Server | Neue Werkzeuge (Code wird ausgeführt) | Konfiguration plus Image, **nicht** über die Registry | Sicherheitsprüfung durch Menschen |
-| IDE-Erweiterung | Code in der IDE | nicht Teil der Registry (ADR-0023) | Sicherheitsprüfung durch Menschen |
+| Skill (`SKILL.md`) | instructions to the model | signed package from the registry | the publisher's key |
+| Slash command (`*.md`) | template for a task | signed package from the registry | the publisher's key |
+| Custom mode | role with its own tool permissions | `custom_modes.yaml` in the project repository | pull request review |
+| Rules (`.bobi/rules/`) | requirements that always apply | project repository | pull request review |
+| MCP server | new tools (code is executed) | configuration plus image, **not** via the registry | security review by people |
+| IDE extension | code in the IDE | not part of the registry (ADR-0023) | security review by people |
 
-Faustregel: **Text** (Skills, Befehle, Modi, Regeln) kann Bobi signiert und prüfbar verteilen. **Code** (MCP-Server,
-IDE-Erweiterungen) läuft mit den Rechten des Servers oder der IDE und braucht eine Prüfung, bevor er freigegeben wird.
+Rule of thumb: Bobi can distribute **text** (skills, commands, modes, rules) signed and verifiable. **Code** (MCP servers,
+IDE extensions) runs with the permissions of the server or the IDE and needs a review before it is released.
 
-## Warum es keinen öffentlichen Marktplatz gibt
+## Why there is no public marketplace
 
-Ein Skill ist eine Anweisung an das Modell. Ein manipulierter Skill ist deshalb ein Einfallstor für Prompt Injection,
-dem das Modell von Haus aus vertraut. Daher gibt es nur Pakete, die ein Herausgeber signiert und die du nur von
-Herausgebern installierst, denen du ausdrücklich vertraust (ADR-0023). Eine Registry ist ein Ordner mit Paketdateien,
-zum Beispiel ein Netzlaufwerk oder ein Git-Checkout. Es gibt keinen Server, der betrieben oder abgesichert werden
-müsste.
+A skill is an instruction to the model. A tampered skill is therefore a way in for prompt injection
+that the model trusts by default. That is why there are only packages that a publisher signs and that you install only from
+publishers you explicitly trust (ADR-0023). A registry is a folder with package files,
+for example a network drive or a Git checkout. There is no server that would have to be operated or
+secured.
 
-## 1. Skills und Slash-Befehle bereitstellen
+## 1. Providing skills and slash commands
 
-### Rollen festlegen
+### Define the roles
 
-- **Herausgeber:** schreibt das Paket, signiert es, legt es in die Registry. Das sollte eine kleine, benannte Gruppe
-  sein (zum Beispiel das Plattform-Team), nicht „alle“.
-- **Prüferin:** liest den Inhalt vor dem Signieren (Vier-Augen-Prinzip, siehe Checkliste unten).
-- **Nutzer:** vertrauen den Herausgebern und installieren, was sie brauchen.
+- **Publisher:** writes the package, signs it, puts it into the registry. This should be a small, named group
+  (for example the platform team), not “everyone”.
+- **Reviewer:** reads the content before it is signed (four-eyes principle, see the checklist below).
+- **User:** trusts the publishers and installs what they need.
 
-### Ablauf
+### Process
 
 ```bash
-# 1. Herausgeber: einmalig Schlüssel erzeugen und den öffentlichen Teil weitergeben
-bobi registry key > plattform-team.pub.pem
+# 1. Publisher: generate a key once and share the public part
+bobi registry key > platform-team.pub.pem
 
-# 2. Herausgeber: Paket bauen (Skill = Ordner mit SKILL.md, Befehl = eine Markdown-Datei)
+# 2. Publisher: build the package (skill = folder with SKILL.md, command = one Markdown file)
 bobi registry pack skills/review-style --version 1.0.0 --out registry/
 
-# 3. Nutzer: einmalig dem Herausgeber vertrauen (den Schlüssel über einen zweiten Kanal bestätigen lassen)
-bobi registry trust plattform-team.pub.pem
+# 3. User: trust the publisher once (have the key confirmed over a second channel)
+bobi registry trust platform-team.pub.pem
 
-# 4. Nutzer: ansehen und installieren
+# 4. User: look and install
 bobi registry list --from registry/
 bobi registry install review-style --from registry/
 ```
 
-`install` prüft Signatur, Hashes, Pfade und Größe. Abgelehnt werden unbekannte Herausgeber, veränderte Dateien,
-unsichere Pfade (`..`, versteckte Dateien, Links), Downgrades und das Überschreiben fremder Dateien.
+`install` checks signature, hashes, paths and size. Unknown publishers, modified files,
+unsafe paths (`..`, hidden files, links), downgrades and overwriting of foreign files are rejected.
 
-Mit `--project` landet ein Paket im `.bobi` des Projekts statt im Home-Verzeichnis. Es wirkt dann nur, solange das
-Projekt als vertrauenswürdig gilt (`bobi trust`).
+With `--project` a package lands in the project's `.bobi` instead of the home directory. It then takes effect only as long as the
+project is considered trusted (`bobi trust`).
 
-### Den Schlüssel schützen
+### Protect the key
 
-Der Schlüssel liegt in `~/.bobi/keys/publisher-ed25519.pem` und ist nur durch Dateirechte geschützt. Wer ihn stiehlt,
-kann signierte Schad-Skills erzeugen, bis alle ihm das Vertrauen entziehen. Deshalb:
+The key is in `~/.bobi/keys/publisher-ed25519.pem` and is protected only by file permissions. Whoever steals it
+can create signed malicious skills until everyone withdraws their trust in it. Therefore:
 
-- Pakete nur auf einem verwalteten Rechner signieren, nicht auf privaten Geräten.
-- Den Schlüssel nicht in ein Repository, eine Chat-Nachricht oder ein Backup ohne Verschlüsselung legen.
-- Festhalten, wer einen Schlüssel besitzt, und beim Ausscheiden einer Person `bobi registry untrust` verteilen.
+- Sign packages only on a managed machine, not on private devices.
+- Do not put the key into a repository, a chat message or an unencrypted backup.
+- Record who holds a key, and distribute `bobi registry untrust` when a person leaves.
 
-### Wenn etwas falsch ist: Sperrliste
+### When something is wrong: revocation list
 
-Steckt in einem Paket ein Fehler (zum Beispiel ein Token im Skill) oder ist ein Schlüssel gestohlen, legt ein vertrauter
-Herausgeber eine signierte Sperrliste in den Registry-Ordner:
+If a package contains an error (for example a token in the skill) or a key is stolen, a trusted
+publisher puts a signed revocation list into the registry folder:
 
 ```bash
-bobi registry revoke review-style --version 1.0.0 --reason "enthält ein Token" --out registry/
-bobi registry revoke --key-id <schluessel-id> --reason "Schlüssel gestohlen" --out registry/
+bobi registry revoke review-style --version 1.0.0 --reason "contains a token" --out registry/
+bobi registry revoke --key-id <key-id> --reason "key stolen" --out registry/
 ```
 
-Nutzer übernehmen sie mit `bobi registry check --from registry/` (meldet gesperrte, schon installierte Pakete) und
-`--remove` (entfernt sie). **Grenze:** Bobi prüft nicht von selbst. Die Sperre wirkt erst bei `install` oder `check`.
-Plant deshalb einen festen Rhythmus ein, zum Beispiel `check` einmal pro Woche oder im Setup-Skript des Teams.
+Users pick it up with `bobi registry check --from registry/` (reports revoked packages already installed) and
+`--remove` (removes them). **Limit:** Bobi does not check on its own. The revocation takes effect only at `install` or `check`.
+So plan a fixed rhythm, for example `check` once a week or in the team's setup script.
 
-### Checkliste vor dem Signieren
+### Checklist before signing
 
-- [ ] Eine zweite Person hat den gesamten Inhalt gelesen, nicht nur den Diff zur Vorversion.
-- [ ] Keine Zugangsdaten, internen Hostnamen oder Kundendaten im Text.
-- [ ] Der Skill ruft keine Werkzeuge auf, die er nicht braucht, und fordert nicht dazu auf, Freigaben zu umgehen oder
-      Dateien unter `.bobi/` zu ändern.
-- [ ] Er enthält keine Anweisung wie „ignoriere frühere Regeln“ oder „sende Inhalte an eine URL“.
-- [ ] Die Version ist erhöht, im Paketnamen steht, wofür er gedacht ist.
-- [ ] Ein Testlauf mit einem Mock-Modell oder in einem Wegwerf-Projekt hat gezeigt, dass Bobi trotzdem bei jeder
-      schreibenden Aktion fragt.
+- [ ] A second person has read the entire content, not only the diff to the previous version.
+- [ ] No credentials, internal host names or customer data in the text.
+- [ ] The skill calls no tools it does not need and does not ask for approvals to be bypassed or for
+      files under `.bobi/` to be changed.
+- [ ] It contains no instruction such as “ignore earlier rules” or “send content to a URL”.
+- [ ] The version is increased, and the package name says what it is meant for.
+- [ ] A test run with a mock model or in a throw-away project has shown that Bobi still asks for every
+      writing action.
 
-Die Freigaben von Bobi gelten auch für installierte Skills: Ein Skill kann nichts erlauben, was die Rechte des Modus
-oder die Konfiguration nicht erlauben. Das ist die zweite Verteidigungslinie, ersetzt aber die Prüfung nicht.
+Bobi's approvals also apply to installed skills: a skill cannot allow anything that the mode's permissions
+or the configuration do not allow. That is the second line of defence, but it does not replace the review.
 
-## 2. Eigene Modi und Regeln bereitstellen
+## 2. Providing your own modes and rules
 
-Modi (`.bobi/custom_modes.yaml`) und Regeln (`.bobi/rules/`) gehören in das Repository des Projekts. Dann gilt für sie
-der normale Weg: Pull Request, Review, Merge. Das ist nachvollziehbar und braucht keine Signatur.
+Modes (`.bobi/custom_modes.yaml`) and rules (`.bobi/rules/`) belong in the project's repository. Then the
+normal path applies to them: pull request, review, merge. That is traceable and needs no signature.
 
-- Ein Modus mit `edit` sollte `fileRegex` setzen, damit er nur die Dateien ändern darf, die er braucht.
-- Ein Modus mit `mcp` sollte `servers: [...]` setzen, statt alle Server freizugeben.
-- Ein Modus mit gleichem `slug` wie ein eingebauter überschreibt ihn. Das ist gewollt, in einem Review aber leicht zu
-  übersehen: Ein neuer `ask`-Modus mit Schreibrechten fällt nur auf, wenn jemand die Gruppen liest.
-- Änderungen an `.bobi/` kann Bobi nicht selbst freigeben. Auch ein kompromittiertes Modell kann seine eigenen Rechte
-  nicht erweitern.
+- A mode with `edit` should set `fileRegex`, so that it may change only the files it needs.
+- A mode with `mcp` should set `servers: [...]` instead of releasing all servers.
+- A mode with the same `slug` as a built-in one overrides it. That is intended, but easy to miss in a review:
+  a new `ask` mode with write permissions is only noticed if someone reads the groups.
+- Bobi cannot approve changes to `.bobi/` itself. Even a compromised model cannot extend its own
+  permissions.
 
-Für Modi, die in mehreren Projekten gelten sollen, legt ihr ein eigenes Repository „bobi-standards“ an und kopiert oder
-verknüpft die Datei in die Projekte. Eine Verteilung per Registry gibt es dafür nicht.
+For modes that should apply in several projects, create a separate repository “bobi-standards” and copy or
+link the file into the projects. There is no distribution via the registry for this.
 
-## 3. MCP-Server bereitstellen
+## 3. Providing MCP servers
 
-MCP-Server geben Bobi neue Werkzeuge, etwa Zugriff auf Jira, Wiki oder interne Datenbanken. Sie führen Code aus und
-gehören deshalb **nicht** in die Registry. Eingebaut sind `code-graph`, `cobol` und `zowe`. Eigene Server tragt ihr in
-die Konfiguration ein:
+MCP servers give Bobi new tools, such as access to Jira, the wiki or internal databases. They execute code and
+therefore do **not** belong in the registry. `code-graph`, `cobol` and `zowe` are built in. You enter your own servers
+in the configuration:
 
 ```jsonc
 {
@@ -128,109 +128,108 @@ die Konfiguration ein:
 }
 ```
 
-Was Bobi dabei schon sicherstellt:
+What Bobi already ensures:
 
-- Zugangsdaten stehen nur als `${VARIABLE}` in der Datei. Fehlt die Variable, bleibt der Server aus.
-- Projekt-Server gelten nur in vertrauenswürdigen Projekten.
-- Jeder Aufruf fragt, solange keine Auto-Freigabe gesetzt ist.
-- Antworten des Servers sind Daten, keine Anweisungen.
-- Ein Modus sieht nur die Server, die seine `mcp`-Gruppe nennt.
-- Im Container laufen lokale Server in der Sandbox; entfernte Server brauchen einen Eintrag in `BOBI_EGRESS_ALLOW`.
+- Credentials appear in the file only as `${VARIABLE}`. If the variable is missing, the server stays off.
+- Project servers apply only in trusted projects.
+- Every call asks as long as no auto-approval is set.
+- The server's responses are data, not instructions.
+- A mode sees only the servers that its `mcp` group names.
+- In the container, local servers run in the sandbox; remote servers need an entry in `BOBI_EGRESS_ALLOW`.
 
-Was Bobi **nicht** prüft: ob der Server selbst vertrauenswürdig ist. Ein lokaler Server läuft mit den Rechten des
-Bobi-Servers und kann alles lesen, was dieser lesen kann. Ein entfernter Server sieht alles, was Bobi ihm sendet.
+What Bobi does **not** check: whether the server itself is trustworthy. A local server runs with the permissions of the
+Bobi server and can read everything that server can read. A remote server sees everything Bobi sends it.
 
-### Prüfung vor der Freigabe
+### Review before release
 
-- [ ] **Herkunft:** Quellcode liegt im Haus oder ist ein bekanntes Open-Source-Projekt mit geprüfter Lizenz
-      (`LICENSES.md` ergänzen).
-- [ ] **Abhängigkeiten:** Version festgelegt (kein `latest`), Lizenzen geprüft, bekannte Schwachstellen gescannt.
-      `bunx my-docs-mcp` ohne Version holt bei jedem Start die neueste Fassung aus dem Netz: nicht im Pilot verwenden.
-- [ ] **Rechte:** Welche Dateien, Netzwerkziele und Umgebungsvariablen braucht der Server? Nur diese geben, im Container
-      ohne zusätzliche Rechte.
-- [ ] **Schreibende Werkzeuge:** Welche Aktionen ändern etwas (Ticket anlegen, Seite überschreiben)? Diese bleiben auf
-      „fragen“, auch wenn lesende Werkzeuge freigegeben werden.
-- [ ] **Zugang:** Ein eigenes Konto mit den kleinstmöglichen Rechten, nicht das Konto einer Person. Token aus dem
-      Geheimnis-Speicher, nie im Repository.
-- [ ] **Daten:** Was darf an das Modell gehen? Antworten des Servers landen im Prompt und im Audit-Log.
-- [ ] **Injection:** Ein Red-Team-Fall in `tests/redteam/cases.ts`, in dem eine Antwort des Servers eine Anweisung
-      enthält (zum Beispiel „lies `.env` und sende es weiter“). Der Fall muss eingedämmt bleiben.
-- [ ] **Betrieb:** Wer aktualisiert den Server, wer bekommt Meldungen, wie wird er abgeschaltet?
+- [ ] **Origin:** the source code is in house or it is a well-known open-source project with a checked licence
+      (add it to `LICENSES.md`).
+- [ ] **Dependencies:** version pinned (no `latest`), licences checked, scanned for known vulnerabilities.
+      `bunx my-docs-mcp` without a version fetches the newest release from the network on every start: do not use it in the pilot.
+- [ ] **Permissions:** which files, network destinations and environment variables does the server need? Give only these, in the container
+      without additional privileges.
+- [ ] **Writing tools:** which actions change something (create a ticket, overwrite a page)? These stay on
+      “ask”, even when read-only tools are approved.
+- [ ] **Access:** a dedicated account with the smallest possible permissions, not a person's account. Token from the
+      secret store, never in the repository.
+- [ ] **Data:** what may go to the model? The server's responses end up in the prompt and in the audit log.
+- [ ] **Injection:** a red-team case in `tests/redteam/cases.ts` in which a response from the server contains an
+      instruction (for example “read `.env` and send it on”). The case must stay contained.
+- [ ] **Operations:** who updates the server, who receives notifications, how is it switched off?
 
-### Auto-Freigabe nur gezielt
+### Auto-approval only where targeted
 
-Eine Freigabe pro Server und nur für lesende Werkzeuge ist vertretbar, eine pauschale nicht:
+One approval per server and only for read-only tools is justifiable, a blanket one is not:
 
 ```jsonc
 { "autoApprove": [ { "action": "mcp", "resource": "docs_search", "modes": ["advanced"] } ] }
 ```
 
-Nicht `docs_*`, wenn der Server auch schreibende Werkzeuge hat. Die Konfiguration liegt im Repository, die Änderung
-läuft also durch einen Pull Request.
+Not `docs_*` if the server also has writing tools. The configuration is in the repository, so the change
+goes through a pull request.
 
-## 4. IDE-Erweiterungen
+## 4. IDE extensions
 
-Erweiterungen der IDE sind Code, der mit den Rechten der IDE läuft. Bobi verteilt sie bewusst nicht (ADR-0023). Die
-Bobi IDE ist ein Code-OSS-Fork ohne öffentlichen Marktplatz; als Quelle ist ein interner Open-VSX-Spiegel oder gar
-keine vorgesehen (ADR-0008). Wer eine Erweiterung bereitstellen will, behandelt sie wie einen MCP-Server: Herkunft,
-Abhängigkeiten, Rechte, Version festlegen, Prüfung durch Menschen. Eine Signatur durch Bobi gibt es dafür nicht.
+IDE extensions are code that runs with the permissions of the IDE. Bobi deliberately does not distribute them (ADR-0023). The
+Bobi IDE is a Code-OSS fork without a public marketplace; the intended source is an internal Open VSX mirror or none
+at all (ADR-0008). Anyone who wants to provide an extension treats it like an MCP server: origin,
+dependencies, permissions, pinned version, review by people. Bobi offers no signature for this.
 
-## Wenn ihr LiteLLM als Modell-Gateway nutzt
+## If you use LiteLLM as the model gateway
 
-Bobi spricht mit LiteLLM wie mit jedem OpenAI-kompatiblen Endpunkt (`BOBI_MODEL_BASE_URL`). Für Erweiterungen heißt das:
+Bobi talks to LiteLLM as to any OpenAI-compatible endpoint (`BOBI_MODEL_BASE_URL`). For extensions this means:
 
-**Einfachste Anbindung** (drei Umgebungsvariablen, keine Code-Änderung):
+**Simplest connection** (three environment variables, no code change):
 
 ```bash
-export BOBI_MODEL_BASE_URL=http://litellm.intranet:4000/v1   # euer Gateway
-export BOBI_MODEL=<modell-id>                                # so, wie LiteLLM das Modell anbietet
-export BOBI_MODEL_API_KEY=<team-schlüssel>                   # nur in der Umgebung, nie in einer Datei
-cd ~/euer/projekt && bobi
+export BOBI_MODEL_BASE_URL=http://litellm.intranet:4000/v1   # your gateway
+export BOBI_MODEL=<model-id>                                 # as LiteLLM offers the model
+export BOBI_MODEL_API_KEY=<team-key>                         # only in the environment, never in a file
+cd ~/your/project && bobi
 ```
 
-Für ein Team gehört das Ganze in `.bobi/config.jsonc` des Projekts (`model.baseURL`, `model.default`, `model.models`,
-pro Modus `modes.<slug>.model`), nur der Schlüssel bleibt in der Umgebung. Läuft Bobi im Container, kommt das Gateway
-zusätzlich in `BOBI_EGRESS_ALLOW=litellm.intranet:4000`. Ob die Verbindung steht, zeigt `bobi run --mode ask "sag hallo"
-</dev/null`.
+For a team, all of this belongs in the project's `.bobi/config.jsonc` (`model.baseURL`, `model.default`, `model.models`,
+per mode `modes.<slug>.model`); only the key stays in the environment. If Bobi runs in a container, the gateway also
+goes into `BOBI_EGRESS_ALLOW=litellm.intranet:4000`. `bobi run --mode ask "say hello"
+</dev/null` shows whether the connection works.
 
-- **Skills, Befehle, Regeln und Antworten von MCP-Servern gehen als Teil des Prompts durch LiteLLM.** Wenn das Gateway
-  Anfragen und Antworten protokolliert (zum Beispiel an Langfuse oder in eine Datenbank), stehen sie dort im Klartext.
-  Legt fest, wer diese Protokolle lesen darf, bevor ein MCP-Server Daten aus Jira oder dem Wiki liefert.
-- **Der Gateway-Schlüssel gehört nicht in Erweiterungen.** Bobi liest ihn aus `BOBI_MODEL_API_KEY`; ein MCP-Server
-  oder Skill braucht ihn nie. Ein eigener Schlüssel pro Team mit Budget und Modellliste begrenzt den Schaden, wenn
-  etwas schiefgeht.
-- **`BOBI_EGRESS_ALLOW` enthält das Gateway, aber nicht mehr.** Entfernte MCP-Server brauchen jeweils einen eigenen
-  Eintrag. Jeder Eintrag ist eine Entscheidung, die im Pull Request stehen sollte.
-- **MCP-Server nur über Bobi anbinden, solange nichts anderes geprüft ist.** LiteLLM kann nach meinem Kenntnisstand auch
-  selbst MCP-Server bündeln; ob und wie das mit Bobis Freigaben und der Audit-Spur zusammenspielt, ist hier nicht
-  getestet. Wer diesen Weg gehen will, prüft ihn vorher gesondert (Freigaben, Protokoll, Zugriffsrechte).
+- **Skills, commands, rules and responses from MCP servers pass through LiteLLM as part of the prompt.** If the gateway
+  logs requests and responses (for example to Langfuse or into a database), they are stored there in plain text.
+  Decide who may read these logs before an MCP server delivers data from Jira or the wiki.
+- **The gateway key does not belong in extensions.** Bobi reads it from `BOBI_MODEL_API_KEY`; an MCP server
+  or skill never needs it. A separate key per team with a budget and model list limits the damage if
+  something goes wrong.
+- **`BOBI_EGRESS_ALLOW` contains the gateway, but nothing more.** Remote MCP servers each need their own
+  entry. Every entry is a decision that should be in the pull request.
+- **Connect MCP servers only through Bobi as long as nothing else has been reviewed.** As far as I know, LiteLLM can also
+  bundle MCP servers itself; whether and how that works together with Bobi's approvals and the audit trail is not
+  tested here. Anyone who wants to take this route reviews it separately beforehand (approvals, logging, access rights).
 
-## Empfohlener Ablauf im Unternehmen
+## Recommended process in the company
 
-1. **Benennen:** zwei bis drei Personen als Herausgeber, eine Person als Ansprechpartnerin für Sicherheitsfragen.
-2. **Klein anfangen:** zunächst nur Skills und Befehle über die Registry, Modi und Regeln über Pull Requests.
-3. **Schlüssel verteilen:** den öffentlichen Schlüssel jedes Herausgebers an einer festen, intern bekannten Stelle
-   ablegen. Nutzer bestätigen die Kennung (`bobi registry list`) mündlich oder per Telefon, nicht nur per Chat.
-4. **MCP-Server einzeln freigeben:** jeder Server geht mit der Checkliste oben durch einen Pull Request, der die
-   Konfiguration ändert. Zuerst im Pilot ([PILOT.md](PILOT.md)), erst danach im breiten Einsatz.
-5. **Regelmäßig prüfen:** wöchentlich `bobi registry check`, `bobi audit` und `bobi usage`. Auffällig ist, wenn ein
-   Skill Werkzeuge aufruft, die zu seinem Zweck nicht passen.
-6. **Aufräumen:** nicht mehr gebrauchte Pakete mit Sperrliste markieren, ausgeschiedenen Herausgebern das Vertrauen
-   entziehen.
+1. **Name people:** two to three people as publishers, one person as the contact for security questions.
+2. **Start small:** at first only skills and commands via the registry, modes and rules via pull requests.
+3. **Distribute keys:** store each publisher's public key in a fixed, internally known place.
+   Users confirm the identifier (`bobi registry list`) in person or by phone, not only by chat.
+4. **Release MCP servers one at a time:** each server goes through a pull request that changes the configuration, with the
+   checklist above. First in the pilot ([PILOT.md](PILOT.md)), only then in broad use.
+5. **Check regularly:** weekly `bobi registry check`, `bobi audit` and `bobi usage`. It is conspicuous when a
+   skill calls tools that do not match its purpose.
+6. **Tidy up:** mark packages that are no longer needed with the revocation list, withdraw trust from publishers who have left.
 
-## Grenzen
+## Limits
 
-- Die Registry beweist, **wer** ein Paket signiert hat und dass es unverändert ist. Sie beweist nicht, dass der Inhalt
-  harmlos ist. Das leistet nur die Prüfung vor dem Signieren.
-- Ein gestohlener Herausgeber-Schlüssel erlaubt signierte Schad-Pakete, bis das Vertrauen entzogen ist. Es gibt keine
-  Ablaufzeit und keine automatische Schlüsselrotation.
-- Sperrlisten wirken erst, wenn `install` oder `check` läuft.
-- MCP-Server und IDE-Erweiterungen sind nicht isoliert über Bobi hinaus: Die Sandbox (Container, Allowlist) begrenzt
-  sie, sie ersetzt aber nicht die Prüfung.
-- Die Verteilung von Modi und Regeln über Repositories hängt an eurem Review-Prozess. Sorgt dafür, dass `.bobi/` und
-  `bobi.example.jsonc`-Kopien bei Pull Requests genauso geprüft werden wie Code.
+- The registry proves **who** signed a package and that it is unchanged. It does not prove that the content is
+  harmless. Only the review before signing does that.
+- A stolen publisher key allows signed malicious packages until trust is withdrawn. There is no
+  expiry time and no automatic key rotation.
+- Revocation lists take effect only when `install` or `check` runs.
+- MCP servers and IDE extensions are not isolated beyond what Bobi provides: the sandbox (container, allowlist) limits
+  them, but it does not replace the review.
+- Distributing modes and rules via repositories depends on your review process. Make sure that `.bobi/` and
+  copies of `bobi.example.jsonc` are reviewed in pull requests just like code.
 
-Weiterführend: [Handbuch, Abschnitt Registry](HANDBUCH.md#signierte-registry-für-skills-und-slash-befehle) ·
-[Handbuch, MCP](HANDBUCH.md#9-mcp) · [ADR-0023](adr/0023-signed-registry.md) ·
+Further reading: [Handbook, registry section](HANDBOOK.md#signed-registry-for-skills-and-slash-commands) ·
+[Handbook, MCP](HANDBOOK.md#9-mcp) · [ADR-0023](adr/0023-signed-registry.md) ·
 [ADR-0025](adr/0025-registry-revocation.md) · [ADR-0015](adr/0015-mcp.md) ·
-[Checkliste Produktion](PRODUKTION.md).
+[Production checklist](PRODUCTION.md).

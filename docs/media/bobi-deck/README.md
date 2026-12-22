@@ -1,6 +1,6 @@
 # Bobi deck (PowerPoint)
 
-`bobi-deck.pptx` – 20 slides in German, in the look of the feature tour video (`../bobi-tour/tour.html`): the same dark
+`bobi-deck.pptx` – 20 slides, in the look of the feature tour video (`../bobi-tour/tour.html`): the same dark
 background with glows and grid, the same palette, the gradient logo and wordmark. Every slide has speaker notes.
 
 | Slide | Topic |
@@ -8,7 +8,7 @@ background with glows and grid, the same palette, the gradient logo and wordmark
 | 1 | Title |
 | 2–10 | Why Bobi, two surfaces and one core, the loop, modes, project context, tools, tips and security agent, MCP, security |
 | 11–15 | New in phase 8: change dossier (also per task), model comparison, signed registry with revocation list, web chat and demo, tips check and image scan in CI |
-| 16 | Live demo: five tasks of [`../../demos/tester-anleitung.md`](../../demos/tester-anleitung.md), with real screenshots |
+| 16 | Live demo: five tasks of [`../../demos/tester-guide.md`](../../demos/tester-guide.md), with real screenshots |
 | 17 | Quality in numbers |
 | 18 | Honest limits and open points |
 | 19–20 | Next steps, questions |
