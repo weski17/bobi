@@ -37,7 +37,7 @@ or blob digest. License texts are in the image under `/opt/demo/licenses/`.
 
 | Component | Version | License | Use |
 |---|---|---|---|
-| Ollama (`ollama/ollama`) | v0.40.13 (CPU backends only) | MIT | Local model server (includes llama.cpp/ggml, MIT) |
+| Ollama (`ollama/ollama`) | v0.40.25 (CPU backends only) | MIT | Local model server (includes llama.cpp/ggml, MIT) |
 | Qwen3-4B-Instruct-2507, quantisation `q4_K_M` (Ollama library `qwen3:4b-instruct-2507-q4_K_M`) | blob `sha256-85e4a5b7…18b9` | Apache-2.0 | Bundled demo model |
 | ttyd (`tsl0922/ttyd`) | 1.7.7 (static release binaries) | MIT (statically linked libraries under permissive licences, see the ttyd release) | Terminal in the browser |
 | nginx (`nginx-light`, Debian package) | Debian 13 | BSD-2-Clause | Optional web IDE: password gate and WebSocket proxy (demo image) |

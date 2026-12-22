@@ -47,9 +47,9 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
 # same for every CPU architecture, so Ollama pulls the model here and the demo stage copies the result.
 FROM --platform=$BUILDPLATFORM ${BUN_IMAGE} AS model
 ARG BUILDARCH
-ARG OLLAMA_VERSION=v0.40.13
-ARG OLLAMA_SHA256_AMD64=c9490e0f520be21271d969e6703f012268b1d39f8b70dd58854e5bfef7a75bb6
-ARG OLLAMA_SHA256_ARM64=913d9a28da6da86d551ce4ca531457767bb14d511cbc1d5ca93e9b3b8b9a8666
+ARG OLLAMA_VERSION=v0.40.25
+ARG OLLAMA_SHA256_AMD64=48dae470e2cf4a5d42d36dcf8a9364facef4bd277bf2a7a5e7518a9991d4ef99
+ARG OLLAMA_SHA256_ARM64=cdc2e8b70f6550fc42979eafc2dc1b8d1d2ed9343f430660696bb0a81027c373
 # Qwen3 4B Instruct 2507 (Apache-2.0): tool calling, no endless "thinking" – suits an agent loop on CPUs.
 # The blob digest pins the exact model file; Ollama also verifies every blob against the registry manifest.
 ARG DEMO_MODEL=qwen3:4b-instruct-2507-q4_K_M
@@ -110,9 +110,9 @@ RUN set -eux; mkdir -p /out; \
 FROM base AS demo
 ARG TARGETARCH
 ARG DEMO_MODEL=qwen3:4b-instruct-2507-q4_K_M
-ARG OLLAMA_VERSION=v0.40.13
-ARG OLLAMA_SHA256_AMD64=c9490e0f520be21271d969e6703f012268b1d39f8b70dd58854e5bfef7a75bb6
-ARG OLLAMA_SHA256_ARM64=913d9a28da6da86d551ce4ca531457767bb14d511cbc1d5ca93e9b3b8b9a8666
+ARG OLLAMA_VERSION=v0.40.25
+ARG OLLAMA_SHA256_AMD64=48dae470e2cf4a5d42d36dcf8a9364facef4bd277bf2a7a5e7518a9991d4ef99
+ARG OLLAMA_SHA256_ARM64=cdc2e8b70f6550fc42979eafc2dc1b8d1d2ed9343f430660696bb0a81027c373
 # ttyd: web terminal (MIT). Static binaries from the project's release, verified against pinned checksums.
 ARG TTYD_VERSION=1.7.7
 ARG TTYD_SHA256_AMD64=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55

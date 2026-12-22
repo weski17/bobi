@@ -6,6 +6,8 @@ phases 1–8 (see [`docs/STATUS.md`](docs/STATUS.md) and the [demo guides](docs/
 
 ## [Unreleased]
 
+**CI:** Ollama in the demo image is v0.40.25 (Go 1.26.12, `golang.org/x/net` 0.64.0), which removes the Go findings of the Ollama binary; its entries are gone from `.trivyignore.yaml`.
+
 Security fixes from the review of 2026-12-05 (proxy, addresses and approval rules).
 
 **Upgrade notes (changed behaviour):**
