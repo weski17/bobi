@@ -12,7 +12,8 @@ name: image
 # Pull requests that touch the image build it (and test the demo) without publishing anything.
 # Every Monday the images are rebuilt from main: the base layers pick up the Debian fixes of the week, the Trivy scan
 # runs again, and only a green result is published (security review 2026-12-05, H-4). A red run is the signal that a
-# new vulnerability needs a decision; nothing is published in that case.
+# new vulnerability needs a decision; nothing is published in that case. A change to `.trivyignore.yaml` is proven by
+# a pull request that also touches this file (the pull-request run scans without publishing).
 on:
   push:
     branches: [main]
