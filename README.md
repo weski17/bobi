@@ -194,5 +194,5 @@ Questions and ideas go to [Discussions](https://github.com/weski17/bobi/discussi
 
 ## License
 
-Bobi's own code: [MIT](LICENSE), © Finanz Informatik GmbH & Co. KG. The engine in `vendor/opencode` keeps its own MIT
+Bobi's own code: [MIT](LICENSE), © Finanz Informatik GmbH & Co. KG and Wael Eskeif. The engine in `vendor/opencode` keeps its own MIT
 license. Third-party components and tools: [`LICENSES.md`](LICENSES.md).
